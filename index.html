@@ -70,6 +70,22 @@ h1 .s{color:var(--sup)} h1 .d{color:var(--dem)}
 #introPg .ili{display:flex;gap:10px;font-size:14px;line-height:1.45;padding:7px 0;border-top:1px solid var(--grid)}
 #introPg .ili b{flex:0 0 120px;font-weight:600;hyphens:manual;overflow-wrap:break-word}
 #introPg .ikl{font-size:14px;line-height:1.5;margin:14px 0 0;padding:10px 12px;border-radius:8px;border-left:3px solid var(--chap);background:var(--grid)}
+.nbadge{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:#A32D2D;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.hkb{cursor:pointer;border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.hkb.on{border-style:solid;border-color:#A32D2D;color:#A32D2D}
+.grid.one{grid-template-columns:1fr}.grid.one .chartbox{display:none}
+.nk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;background:var(--paper)}
+.nk .nt{font-weight:600;font-size:15px;margin:4px 0 2px}
+.nk .nm{font-size:12.5px;color:var(--muted)}
+.nk .ne{font-size:14px;line-height:1.5;margin:6px 0 0}
+.nk .nq{font-size:13px;color:var(--muted);margin:6px 0 0;border-left:3px solid var(--line);padding-left:8px}
+.nk .nb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nsrc{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;background:var(--grid)}
+.nsrc.fz{background:#FAEEDA;color:#633806}.nsrc.hk{background:#FCEBEB;color:#791F1F}
+.nch{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 6px}
+.ndone .nk{opacity:.75}
+.nk .btn{padding:7px 12px;font-size:14px}
+@media (max-width:600px){.tabs{flex-wrap:wrap;justify-content:stretch}.tabs button{flex:1 1 auto;padding:7px 9px;font-size:14px}}
 .chtag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--paper);background:var(--chap);border-radius:4px;padding:1px 7px;margin-right:6px;vertical-align:1px}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
@@ -205,6 +221,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rev);outline-of
       <button id="tabLab" role="tab" aria-selected="false">Freies Labor</button>
       <button id="tabF" role="tab" aria-selected="false" hidden>Formeln</button>
       <button id="tabX" role="tab" aria-selected="false">Klausur</button>
+      <button id="tabN" role="tab" aria-selected="false">Nachholen<span class="nbadge" id="nbN" hidden></span></button>
     </div>
   </header>
   <nav class="levels" id="levels" aria-label="Stufen"></nav>
@@ -3296,6 +3313,42 @@ function openIntro(arg){
   pg.hidden=false; pg.scrollTop=0; document.body.style.overflow='hidden'; }
 function closeIntro(){ document.getElementById('introPg').hidden=true; document.body.style.overflow=''; }
 document.addEventListener('click',e=>{ const v=e.target.closest('[data-iview]'); if(v){e.preventDefault();openIntro(v.dataset.iview);return;} const b=e.target.closest('[data-intro]'); if(b){e.preventDefault();openIntro(b.dataset.intro==='1'?null:b.dataset.intro);} else if(e.target.closest('[data-introclose]')){e.preventDefault();closeIntro();} });
+
+// ===== Nachholen: Fragezeichen aus Notizen + „Hier hakt’s“ =====
+// NACH_FZ pflegt Claude: {id,ch,lv(Stufenname, optional),t,src,d,e}
+const NACH_FZ=[];
+const NKEY='vwllab-nach';
+let NA={items:{},done:{}}; try{const o=JSON.parse(localStorage.getItem(NKEY)||'null'); if(o&&o.items) NA=o;}catch(e){}
+const nachSave=()=>{try{localStorage.setItem(NKEY,JSON.stringify(NA));}catch(e){} nachBadge();};
+const hkId=L=>'h|'+chKey+'|'+L.n;
+function nachAll(){ const m={}; NACH_FZ.forEach(x=>m['f|'+x.id]={...x,id:'f|'+x.id,kind:'fz'}); Object.values(NA.items).forEach(x=>m[x.id]=x); return Object.values(m); }
+const nachOpen=id=>!!nachAll().find(x=>x.id===id)&&!NA.done[id];
+function nachBadge(){ const n=nachAll().filter(x=>!NA.done[x.id]).length, b=document.getElementById('nbN'); if(b){b.hidden=!n;b.textContent=n;} }
+function nachFlag(){ const L=LV[cur.l], t=L.T[cur.i], id=hkId(L);
+  if(nachOpen(id)) return;
+  const q=String(t.text||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,140);
+  NA.items[id]={id,kind:'hk',ch:chKey,lv:L.n,grp:L.grp||'',t:L.n.replace(/^V[12] · /,''),src:'Hier hakt’s',d:new Date().toLocaleDateString('de-DE'),q};
+  delete NA.done[id]; nachSave(); renderTask(); }
+function nachGo(x){ if(!CH[x.ch]) return; loadCh(x.ch); let i=-1;
+  if(x.lv){ i=LV.findIndex(L=>L.n===x.lv&&(L.grp||'')===(x.grp||'')); if(i<0) i=LV.findIndex(L=>L.n===x.lv); }
+  cur={l:Math.max(0,i),i:0}; mode='quiz'; save(); renderAll(); window.scrollTo({top:0}); }
+function renderNach(){
+  levelsEl.hidden=true; minibox.hidden=true;
+  const all=nachAll(), open=all.filter(x=>!NA.done[x.id]), done=all.filter(x=>NA.done[x.id]);
+  const card=(x,isDone)=>`<div class="nk"><span class="nsrc ${x.kind==='fz'?'fz':'hk'}">${x.kind==='fz'?'? Fragezeichen':'⚑ Hier hakt’s'}</span>
+   <div class="nt">${x.t}</div><div class="nm">${CH[x.ch]?CHN[x.ch]||CH[x.ch].tag:''}${x.lv?' · Stufe „'+x.lv+'“':''}${x.src&&x.kind==='fz'?' · '+x.src:''}${x.d?' · '+x.d:''}${isDone?' · abgehakt am '+NA.done[x.id]:''}</div>
+   ${x.e?`<p class="ne">${x.e}</p>`:''}${x.q?`<p class="nq">${x.q}</p>`:''}
+   <div class="nb">${CH[x.ch]?`<button class="btn ghost" data-ngo="${x.id}">Üben</button>`:''}${isDone?`<button class="btn ghost" data-nre="${x.id}">Wieder öffnen</button>`:`<button class="btn" data-nok="${x.id}">✓ Sattelfest</button>`}${!isDone&&x.kind==='hk'?`<button class="btn ghost" data-ndel="${x.id}">Entfernen</button>`:''}</div></div>`;
+  const byCh=arr=>{ const g={}; arr.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x)); return Object.keys(CHN).filter(k=>g[k]).concat(Object.keys(g).filter(k=>!CHN[k])).map(k=>`<div class="nch">${CHN[k]||k}</div>`+g[k].map(x=>card(x,false)).join('')).join(''); };
+  panel.innerHTML=`<div class="lab"><h2>Nachholen</h2><p style="color:var(--muted);font-size:14px;margin:0 0 6px">Was du noch vertiefen willst: Stellen mit großem Fragezeichen aus deinen Notizen und alles, was du bei einer Aufgabe mit „⚑ Hier hakt’s“ markierst. Wenn es sitzt, hakst du es als sattelfest ab.</p>
+   ${open.length?byCh(open):`<p class="nk" style="text-align:center;color:var(--muted)">Gerade ist nichts offen.</p>`}
+   ${done.length?`<details class="ndone" style="margin-top:14px"><summary style="cursor:pointer;font-size:14px">Abgehakt (${done.length})</summary>${done.map(x=>card(x,true)).join('')}</details>`:''}</div>`;
+  panel.querySelectorAll('[data-nok]').forEach(b=>b.onclick=()=>{NA.done[b.dataset.nok]=new Date().toLocaleDateString('de-DE');nachSave();renderNach();});
+  panel.querySelectorAll('[data-nre]').forEach(b=>b.onclick=()=>{delete NA.done[b.dataset.nre];nachSave();renderNach();});
+  panel.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{delete NA.items[b.dataset.ndel];delete NA.done[b.dataset.ndel];nachSave();renderNach();});
+  panel.querySelectorAll('[data-ngo]').forEach(b=>b.onclick=()=>{const x=nachAll().find(y=>y.id===b.dataset.ngo); if(x) nachGo(x);});
+}
+document.addEventListener('click',e=>{ if(e.target.closest('[data-hakt]')){ e.preventDefault(); nachFlag(); } });
 function renderTask(){
   animId++; dragCb=null; areaCb=null; minibox.hidden=true;
   const L=LV[cur.l], t=L.T[cur.i]; let checked=false;
@@ -3304,7 +3357,7 @@ function renderTask(){
   const KM=MODE()==='klausur', KREV=KM&&lvDone(), KSAVED=KM&&!KREV&&PKT.pts[sesKey()+'|'+cur.i]!=null;
   let h=`<p class="ldesc">${introBtn(L)}<span class="chtag">${CH[chKey].tag}</span><b>${L.grp?GRPN[L.grp]+' · ':''}${lvShowTeil(L.grp)?({V1:'V1',V2:'V2','':'V1 + V2'})[lvTeil(L)]+' · ':''}Stufe ${lvNum(cur.l)} · ${lvShowTeil(L.grp)?lvName(L):L.n}.</b> ${L.d}</p>`+navHtml();
   h+=modeLine(t);
-  h+=`<div class="meta"><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${TYPE[t.t]}</span>${t.m?`<span class="chip mode-${t.m}">${({k:'Kopfrechnen',t:'Taschenrechner',v:'Verständnis'})[t.m]}</span>`:''}</span><span class="score">${scoreTxt()}</span></div>`;
+  h+=`<div class="meta"><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${TYPE[t.t]}</span>${window.EXAM_ONLY||MODE()==='klausur'?'':`<button type="button" class="chip hkb${nachOpen(hkId(L))?' on':''}" data-hakt="1">${nachOpen(hkId(L))?'⚑ gemeldet':'⚑ Hier hakt’s'}</button>`}${t.m?`<span class="chip mode-${t.m}">${({k:'Kopfrechnen',t:'Taschenrechner',v:'Verständnis'})[t.m]}</span>`:''}</span><span class="score">${scoreTxt()}</span></div>`;
   h+=`<div class="qtext">${t.text}</div>`;
   if(t.formula) h+=fmlBox(t.formula,'task');
   const cats=it=>it[2]||t.cats;
@@ -3603,10 +3656,12 @@ function renderExRes(){
 const tq=document.getElementById('tabQuiz'), tl=document.getElementById('tabLab');
 const tfb=document.getElementById('tabF'); tfb.onclick=()=>{mode='form';renderAll();};
 const txb=document.getElementById('tabX'); txb.onclick=()=>{mode='exam';renderAll();};
-function renderAll(){ tq.setAttribute('aria-selected',mode==='quiz'); tl.setAttribute('aria-selected',mode==='lab'); tfb.setAttribute('aria-selected',mode==='form'); txb.setAttribute('aria-selected',mode==='exam');
+document.getElementById('tabN').onclick=()=>{mode='nach';renderAll();};
+function renderAll(){ document.getElementById('tabN').setAttribute('aria-selected',mode==='nach'); document.querySelector('.grid').classList.toggle('one',mode==='nach'); nachBadge(); tq.setAttribute('aria-selected',mode==='quiz'); tl.setAttribute('aria-selected',mode==='lab'); tfb.setAttribute('aria-selected',mode==='form'); txb.setAttribute('aria-selected',mode==='exam');
   clearInterval(exTimer); areaCb=null; const ex=mode==='exam';
   document.getElementById('chapters').hidden=ex||!!window.EXAM_ONLY;
   document.getElementById('eb').textContent=ex?'Einführung in die VWL · Klausur über alle Kapitel':CH[chKey].eb; document.getElementById('h1').innerHTML=ex?'Probe<span class="s">klausur</span>':CH[chKey].h1;
+  if(mode==='nach'){ document.getElementById('chapters').hidden=true; document.getElementById('eb').textContent='Einführung in die VWL · alle Kapitel'; document.getElementById('h1').innerHTML='Nach<span class="s">holen</span>'; delete document.documentElement.dataset.ch; return renderNach(); }
   if(ex){ delete document.documentElement.dataset.ch; return renderExam(); } document.documentElement.dataset.ch=chKey;
   if(mode==='form') return CH[chKey].form();
   if(mode==='quiz'){levelsEl.hidden=false;renderLevels();renderTask();} else renderLab(); }
