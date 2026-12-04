@@ -21,10 +21,10 @@
   --dem:#6f9bff; --sup:#ff8466; --el:#b590ff; --un:#3fd0bf; --rev:#f2bd4a; --rev-soft:#f2bd4a2b;
   --ok:#4cc27f; --ok-soft:#4cc27f1f; --bad:#ff6b6b; --bad-soft:#ff6b6b1f; --gain-soft:#4cc27f33; --loss-soft:#ff6b6b30; --ps-soft:#6f9bff33; color-scheme:dark}
 *{box-sizing:border-box}
-:root{--chap:var(--el)} :root[data-ch="k5"]{--chap:var(--sup)} :root[data-ch="k7"]{--chap:var(--un)} :root[data-ch="k8"]{--chap:var(--dem)} :root[data-ch="kv"]{--chap:var(--ok)} :root[data-ch="k11"]{--chap:var(--rev)} :root[data-ch="k17"]{--chap:var(--bad)}
+:root{--chap:var(--el)} :root[data-ch="k5"]{--chap:var(--sup)} :root[data-ch="k7"]{--chap:var(--un)} :root[data-ch="k8"]{--chap:var(--dem)} :root[data-ch="kv"]{--chap:var(--ok)} :root[data-ch="k11"]{--chap:var(--rev)} :root[data-ch="k20"]{--chap:var(--ok)} :root[data-ch="k17"]{--chap:var(--bad)}
 .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .chapters button{--c:var(--el);font:inherit;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);cursor:pointer;min-width:0}
-.chapters button[data-ch="k5"]{--c:var(--sup)} .chapters button[data-ch="k7"]{--c:var(--un)} .chapters button[data-ch="k8"]{--c:var(--dem)} .chapters button[data-ch="kv"]{--c:var(--ok)} .chapters button[data-ch="k11"]{--c:var(--rev)} .chapters button[data-ch="k17"]{--c:var(--bad)}
+.chapters button[data-ch="k5"]{--c:var(--sup)} .chapters button[data-ch="k7"]{--c:var(--un)} .chapters button[data-ch="k8"]{--c:var(--dem)} .chapters button[data-ch="kv"]{--c:var(--ok)} .chapters button[data-ch="k20"]{--c:var(--ok)} .chapters button[data-ch="k11"]{--c:var(--rev)} .chapters button[data-ch="k17"]{--c:var(--bad)}
 .chapters .cn{flex:0 0 auto;font-family:var(--display);font-weight:800;font-size:18px;min-width:44px;height:44px;padding:0 6px;border-radius:10px;display:grid;place-items:center;border:2px solid var(--c);color:var(--c)}
 .chapters b{display:block;font-size:14.5px;line-height:1.25}
 .chapters small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
@@ -210,6 +210,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rev);outline-of
     <button data-ch="kv"><span class="cn">9+</span><span><b>Vermei&shy;dungs&shy;training</b><small>Kapitel 9 · Vertiefung</small></span></button>
     <button data-ch="k11"><span class="cn">11</span><span><b>Monopol</b><small>Kapitel 11</small></span></button>
     <button data-ch="k17"><span class="cn">17</span><span><b>Handel &amp; Außen&shy;handel</b><small>Kapitel 17 · V1 + V2</small></span></button>
+    <button data-ch="k20"><span class="cn">20·21</span><span><b>BIP und Wachs&shy;tum</b><small>Kapitel 20 und 21 · V1 + V2</small></span></button>
   </nav>
   <header>
     <div>
@@ -309,9 +310,9 @@ function tag(x,y,t,anchor,bg,fg){
 function drawScene(S){
   SC=S; let s='<defs><clipPath id="cp"><rect x="'+ML+'" y="'+MT+'" width="'+W+'" height="'+H+'"/></clipPath><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>';
   const qs=niceStep(S.Qmax/7), ps=niceStep(S.Pmax/7);
-  for(let q=qs;q<S.Qmax*0.999;q+=qs){s+=`<line x1="${sx(q)}" y1="${MT}" x2="${sx(q)}" y2="${MT+H}" stroke="var(--grid)"/><text x="${sx(q)}" y="${MT+H+18}" font-size="11" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(q)}</text>`;}
+  if(S.xt) S.xt.forEach(t=>{s+=`<text x="${sx(t[0])}" y="${MT+H+18}" font-size="11" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${t[1]}</text>`;}); else for(let q=qs;q<S.Qmax*0.999;q+=qs){s+=`<line x1="${sx(q)}" y1="${MT}" x2="${sx(q)}" y2="${MT+H}" stroke="var(--grid)"/><text x="${sx(q)}" y="${MT+H+18}" font-size="11" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(q)}</text>`;}
   for(let p=ps;p<S.Pmax*0.999;p+=ps){s+=`<line x1="${ML}" y1="${sy(p)}" x2="${ML+W}" y2="${sy(p)}" stroke="var(--grid)"/><text x="${ML-8}" y="${sy(p)+4}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(p)}</text>`;}
-  s+=`<text x="${ML-8}" y="${MT+H+18}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace">0</text>`;
+  if(!S.xt) s+=`<text x="${ML-8}" y="${MT+H+18}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace">0</text>`;
   s+=`<line x1="${ML}" y1="${MT+H}" x2="${ML+W+6}" y2="${MT+H}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="${ML}" y1="${MT+H}" x2="${ML}" y2="${MT-8}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ar)"/>`;
   s+=`<text x="${ML+W}" y="${VH-10}" font-size="12.5" text-anchor="end" fill="var(--ink)" font-weight="600">${S.x||'Menge'}</text>`;
   s+=`<text transform="translate(16 ${MT+H/2}) rotate(-90)" font-size="12.5" text-anchor="middle" fill="var(--ink)" font-weight="600">${S.y||'Preis (€)'}</text>`;
@@ -2876,6 +2877,306 @@ function F17V2(){ const fr=(a,b)=>`<span class="frac"><span>${a}</span><span>${b
    ['NWL = '+fr('1','2')+' · t · (Import<sub>ohne</sub> − Import<sub>mit</sub>)','Nettowohlfahrtsverlust des Zolls bzw. der Quote.','Zwei Dreiecke: Überproduktion im Inland und Unterkonsum.']];
   return `<div class="fgroup"><h3><span>2</span>Vorlesung 2 · Außenhandel, Zölle, Quoten</h3>${rows.map(r=>`<div class="frow"><div class="fm">${r[0]}</div><div class="fw"><b>Wofür:</b> ${r[1]}</div><div class="fy"><b>Warum:</b> ${r[2]}</div></div>`).join('')}</div>`; }
 function lvTeil(L){ if(L.teil) return L.teil; const s=(L.n||'')+' '+(L.d||''); if(/Teil 1 und 2|V1 \+ V2/.test(s)) return ''; if(/Teil 2/.test(s)) return 'V2'; if(/Teil 1/.test(s)) return 'V1'; return ''; }
+// ================= Kapitel 20 und 21: BIP und Wachstum (V1 = Kap. 20, V2 = Kap. 21) =================
+// Hilfen: Antworten deterministisch mischen, damit die richtige nicht immer A ist
+const h20=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
+function mc20(text,right,wrong,ex,fig,m){ const R=rngV(h20(text)), o=shufV(R,[right,...wrong]); const t={t:'mc',text,opts:o,c:o.indexOf(right),ex}; if(fig) t.fig=fig; if(m) t.m=m; return t; }
+const r1=x=>Math.round(x*10)/10, r2_20=x=>Math.round(x*100)/100;
+const tb20=(head,rows)=>`<div class="tblwrap" style="margin-top:8px"><table class="tbl" style="font-size:12px"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td style="text-align:right;padding:6px 4px">${c}</td>`:`<td style="padding:6px 4px">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+// ---------------- Diagramme ----------------
+function bars20(o){ // o: {items:[[label,val,kind]],Pmax,y,x}
+  const n=o.items.length, Qmax=n*2+0.4, S={Qmax,Pmax:o.Pmax,x:o.x||' ',y:o.y||'Mrd. €',xt:o.items.map((it,i)=>[i*2+1.2,it[0]]),polys:[],points:[],legend:o.legend||[]};
+  o.items.forEach((it,i)=>{ const x0=i*2+0.6, x1=x0+1.2, v=Math.max(0,it[1]*(o.k==null?1:0.15+0.85*Math.min(1,o.k+(o.k===0?1:0)))); if(v<=0) return;
+    S.polys.push({pts:[[x0,0],[x1,0],[x1,v],[x0,v]],kind:it[2]||'ps'}); S.points.push({Q:x0+0.6,P:v,small:true,col:'var(--ink)',label:it[3]||fmt(it[1],1)}); });
+  return S; }
+const LG20={nom:['box','var(--rev-soft);outline:1px solid var(--rev)','nominales BIP'],real:['box','var(--ps-soft);outline:1px solid var(--dem)','reales BIP'],
+  y:['','var(--dem)','y = A · k<sup>β</sup>'],bip:['','var(--dem)','reales BIP (Index)'],res:['','var(--sup)','Ressourcenverbrauch (Index)']};
+const G20={
+  nr:k=>bars20({k,Pmax:1300,y:'€',items:[['2014 nom.',200,'tax'],['2015 nom.',600,'tax'],['2015 real',350,'ps'],['2016 nom.',1200,'tax'],['2016 real',850,'ps']],legend:[LG20.nom,['box','var(--ps-soft);outline:1px solid var(--dem)','real in Vorjahrespreisen']]}),
+  ch:k=>bars20({k,Pmax:1300,y:'€',items:[['2014',200,'ps'],['2015',350,'ps'],['2016',500,'ps']],legend:[['box','var(--ps-soft);outline:1px solid var(--dem)','reales BIP in Preisen von 2014']]}),
+  vw:k=>bars20({k,Pmax:4600,y:'Mrd. €',items:[['C',2271.8,'ps'],['G',961.3,'ps'],['I',906.2,'ps'],['NX',166.0,'cs'],['BIP',4305.3,'tax']],legend:[['box','var(--ps-soft);outline:1px solid var(--dem)','Verwendung'],['box','var(--gain-soft);outline:1px solid var(--ok)','Außenbeitrag'],['box','var(--rev-soft);outline:1px solid var(--rev)','BIP 2024']]}),
+  ws:k=>bars20({k,Pmax:700,y:'€',items:[['Bauer',100,'ps','+100'],['Müller',250,'ps','+150'],['Bäcker',600,'ps','+350'],['BIP',600,'tax']],legend:[['box','var(--ps-soft);outline:1px solid var(--dem)','Verkaufswert (Beschriftung = Wertschöpfung)'],['box','var(--rev-soft);outline:1px solid var(--rev)','BIP = Summe der Wertschöpfung']]}),
+  pf:k=>{ const S={Qmax:130,Pmax:13,x:'Realkapital je Arbeitskraft k',y:'Output je Arbeitskraft y',curves:[{type:'fq',f:x=>Math.sqrt(x),col:'var(--dem)',label:'y = k<tspan baseline-shift="super" font-size="9">0,5</tspan>',lq:118}],legend:[LG20.y],points:[]};
+    if(k>0){ S.points.push({Q:4,P:2,tags:1,col:'var(--sup)',label:'arm: +1 k ⇒ +0,24 y'},{Q:100,P:10,tags:1,col:'var(--un)',label:'reich: +1 k ⇒ +0,05 y',below:1});
+      S.lines=[[4,2,5,Math.sqrt(5),'var(--sup)'],[100,10,101,Math.sqrt(101),'var(--un)']]; }
+    return S; },
+  pf1:k=>({Qmax:110,Pmax:110,x:'Arbeitseinsatz L',y:'Output Y',curves:[{type:'fq',f:x=>10*Math.sqrt(x),col:'var(--dem)',label:'Y = 10 · L<tspan baseline-shift="super" font-size="9">0,5</tspan>',lq:90}],legend:[['','var(--dem)','abnehmendes Grenzprodukt der Arbeit']],
+    points:k>0?[{Q:25,P:50,tags:1},{Q:100,P:100,tags:1}]:[]}),
+  cd:k=>({Qmax:10,Pmax:6,x:'k',y:'y',curves:[{type:'fq',f:x=>Math.pow(x,0.3),col:'var(--un)',label:'β = 0,3',lq:9.5},{type:'fq',f:x=>Math.pow(x,0.5),col:'var(--dem)',label:'β = 0,5',lq:9.5},{type:'fq',f:x=>Math.pow(x,0.7),col:'var(--sup)',label:'β = 0,7',lq:9.5}],
+    legend:[['','var(--muted)','y = k<sup>β</sup>: je kleiner β, desto schneller sinkt der Grenzertrag']]}),
+  gr:k=>{ const T=100*Math.max(0.05,k); return {Qmax:105,Pmax:8,x:'Jahre',y:'Vielfaches des Startwerts',curves:[{type:'fq',f:t=>Math.pow(1.02,t),q1:T,col:'var(--dem)',label:'2 % pro Jahr',lq:Math.min(T,95)}],
+    points:k>0.6?[{Q:35,P:Math.pow(1.02,35),tags:1,ptag:'≈ 2'},{Q:100,P:Math.pow(1.02,100),tags:1,ptag:'≈ 7,2'}]:[],legend:[['','var(--dem)','exponentielles Wachstum: 1,02<sup>t</sup>']]}; },
+  ent:k=>({Qmax:30,Pmax:200,x:'Jahre',y:'Index (Start = 100)',curves:[{type:'fq',f:t=>100*Math.pow(1.02,t),col:'var(--dem)',label:'BIP',lq:28},
+      {type:'fq',f:t=>100*Math.pow(1.008,t),col:'var(--rev)',label:'relativ',lq:28},{type:'fq',f:t=>100*Math.pow(0.985,t*Math.max(k,0.01)),col:'var(--ok)',label:'absolut',lq:28}],
+    legend:[LG20.bip,['','var(--rev)','Ressourcen: relative Entkopplung (wächst langsamer)'],['','var(--ok)','Ressourcen: absolute Entkopplung (sinkt)']]})
+};
+// ---------------- Generatoren (Neue Zahlen) ----------------
+const T20={
+ // Kopfrechnen
+ ws:R=>{ const a=pickV(R,[50,80,100,120,150]), b=a+pickV(R,[50,100,150,200]), c=b+pickV(R,[100,150,200,250,300]);
+   const g=pickV(R,[['Ein Förster','ein Sägewerk','einen Möbeltischler','Holz','Bretter','Tische','Sägewerk','Möbeltischler'],['Ein Bauer','einen Müller','einen Bäcker','Weizen','Mehl','Brot','Müller','Bäcker'],['Eine Schafzüchterin','eine Spinnerei','eine Schneiderei','Wolle','Garn','Pullover','Spinnerei','Schneiderei']]);
+   return {t:'calc',m:'k',text:`${g[0]} verkauft ${g[3]} für ${a} € an ${g[1]} (keine Vorleistungen). Daraus entsteht ${g[4]}, das für ${b} € an ${g[2]} geht. Dort entstehen ${g[5]}, die für ${c} € an Haushalte verkauft werden.`,
+     formula:['Wertschöpfung = Produktionswert − Vorleistungen'],fields:[[`Wertschöpfung ${g[6]} (€)`,b-a],[`Wertschöpfung ${g[7]} (€)`,c-b],['Beitrag zum BIP (€)',c]],
+     ex:`${g[1]}: ${b} − ${a} = ${b-a}. ${g[2]}: ${c} − ${b} = ${c-b}. BIP = Summe der Wertschöpfung = ${a} + ${b-a} + ${c-b} = ${c} = Wert des Endprodukts. Die Umsätze (${a+b+c}) zu addieren, würde Zwischenprodukte doppelt zählen.`,fig:G20.ws}; },
+ vw:R=>{ const C=pickV(R,[400,500,600,700]), I=pickV(R,[100,150,200]), G=pickV(R,[150,200,250]), EX=pickV(R,[200,250,300,350]), IM=pickV(R,[200,250,300,350,400]);
+   return {t:'calc',m:'k',text:`Ein Land hat (in Mrd. €): Konsum C = ${C}, Investitionen I = ${I}, Staatsausgaben G = ${G}, Exporte ${EX}, Importe ${IM}.`,formula:['NX = EX − IM','Y = C + I + G + NX'],
+     fields:[['Nettoexporte NX (Mrd. €)',EX-IM],['BIP Y (Mrd. €)',C+I+G+EX-IM]],ex:`NX = ${EX} − ${IM} = ${EX-IM}. Y = ${C} + ${I} + ${G} + (${EX-IM}) = ${C+I+G+EX-IM}.`,fig:G20.vw}; },
+ nr:R=>{ const p1=pickV(R,[1,2,3]), p2=p1+pickV(R,[1,2]), q1=pickV(R,[100,200,300]), q2=q1+pickV(R,[100,200]), P1=pickV(R,[2,4,5]), P2=P1+pickV(R,[1,2]), Q1=pickV(R,[50,100]), Q2=Q1+pickV(R,[50,100]);
+   return {t:'calc',m:'k',text:`Eine Wirtschaft stellt nur Äpfel und Bücher her.${tb20(['Jahr','Preis Äpfel','Menge Äpfel','Preis Bücher','Menge Bücher'],[['1',p1+' €',q1,P1+' €',Q1],['2',p2+' €',q2,P2+' €',Q2]])}`,
+     formula:['nominal: Preise und Mengen desselben Jahres','real (Vorjahrespreise): Mengen von Jahr 2 · Preise von Jahr 1'],
+     fields:[['Nominales BIP Jahr 1 (€)',p1*q1+P1*Q1],['Nominales BIP Jahr 2 (€)',p2*q2+P2*Q2],['Reales BIP Jahr 2 in Preisen des Vorjahres (€)',p1*q2+P1*Q2]],
+     ex:`Jahr 1: ${p1} · ${q1} + ${P1} · ${Q1} = ${p1*q1+P1*Q1}. Jahr 2 nominal: ${p2} · ${q2} + ${P2} · ${Q2} = ${p2*q2+P2*Q2}. Real: ${p1} · ${q2} + ${P1} · ${Q2} = ${p1*q2+P1*Q2} – nur die Mengen haben sich geändert.`,fig:G20.nr}; },
+ defl:R=>{ const real=pickV(R,[200,250,400,500,800,1000]), pi=pickV(R,[2,4,5,10,20,-5,-2]), nom=real*(100+pi)/100;
+   return {t:'calc',m:'k',text:`Das nominale BIP beträgt ${fmt(nom)} Mio. €, das reale BIP in Preisen des Vorjahres ${real} Mio. €.`,formula:['BIP-Deflator = (nominales BIP)/(reales BIP) · 100','Inflation = BIP-Deflator − 100 (in %)'],
+     fields:[['BIP-Deflator gegenüber Vorjahr',100+pi],['Inflation zum Vorjahr (%)',pi]],ex:`${fmt(nom)} / ${real} · 100 = ${100+pi}. Inflation: ${100+pi} − 100 = ${pi} %${pi<0?' (Deflation, die Preise sind gesunken)':''}.`,fig:G20.nr}; },
+ chain:R=>{ const a=pickV(R,[110,120,150]), b=pickV(R,[110,120]), c=a*b/100;
+   return {t:'calc',m:'k',text:`Der BIP-Deflator gegenüber dem Vorjahr beträgt in Jahr 2 genau ${a}, in Jahr 3 genau ${b} (Jahr 1 = Basisjahr = 100).`,formula:['Verkettet: (BD₂)/(100) · (BD₃)/(100) · 100'],
+     fields:[['Verketteter BIP-Deflator Jahr 3 gegenüber Jahr 1',c],['Inflation von Jahr 1 bis Jahr 3 (%)',c-100]],ex:`${fmt(a/100)} · ${fmt(b/100)} · 100 = ${fmt(c)}. Preise insgesamt +${fmt(c-100)} %, nicht ${a-100+b-100} % – die Raten werden multipliziert, nicht addiert.`,fig:G20.ch}; },
+ cd:R=>{ const A=pickV(R,[1,2,5,10]), a=pickV(R,[2,3,4,5]), b=pickV(R,[2,3,4,5,10].filter(x=>x!==a)), L=a*a, K=b*b, Y=A*a*b;
+   return {t:'calc',m:'k',text:`Produktionsfunktion Y = ${A===1?'':A+' · '}L<sup>0,5</sup> · K<sup>0,5</sup> mit L = ${L} und K = ${K}.`,formula:['y = Y/L, k = K/L','intensiv: y = A · k^0,5'],
+     fields:[['Output Y',Y],['Output bei doppeltem L und K',2*Y],['Output je Arbeitskraft y',r2_20(Y/L)]],ex:`Y = ${A} · √${L} · √${K} = ${A} · ${a} · ${b} = ${Y}. Konstante Skalenerträge (0,5 + 0,5 = 1): alles doppelt ⇒ ${2*Y}. y = ${Y}/${L} = ${fmt(Y/L)} (Kontrolle: ${A} · √(${K}/${L}) = ${fmt(A*b/a)}).`,fig:G20.pf}; },
+ mpk:R=>{ const p=pickV(R,[[1,4],[4,16],[1,25],[4,100],[25,100],[16,100]]);
+   return {t:'calc',m:'k',text:`Pro-Kopf-Produktion y = k<sup>0,5</sup>. Land Arm hat k = ${p[0]}, Land Reich k = ${p[1]}.`,formula:['Grenzertrag ∂y/∂k = 0,5 · k^(−0,5) = (0,5)/(√k)'],
+     fields:[['y in Arm',Math.sqrt(p[0])],['y in Reich',Math.sqrt(p[1])],['Grenzertrag in Arm',0.5/Math.sqrt(p[0]),0.006],['Grenzertrag in Reich',0.5/Math.sqrt(p[1]),0.006]],
+     ex:`y = √k: ${Math.sqrt(p[0])} bzw. ${Math.sqrt(p[1])}. Grenzertrag 0,5/√k: ${fmt(0.5/Math.sqrt(p[0]),3)} bzw. ${fmt(0.5/Math.sqrt(p[1]),3)}. Eine Einheit Kapital bringt im armen Land mehr – das ist der Catch-up-Effekt.`,fig:G20.pf}; },
+ dbl:R=>{ const g=pickV(R,[1,2,3.5,5,7,10]);
+   return {t:'calc',m:'k',text:`Das reale BIP wächst konstant um ${fmt(g)} % pro Jahr. Nach wie vielen Jahren hat es sich ungefähr verdoppelt? (Faustregel)`,formula:['Verdopplungszeit ≈ (70)/(Wachstumsrate in %)'],
+     fields:[['Verdopplungszeit (Jahre)',70/g,0.6],['Vielfaches nach zweimal dieser Zeit',4]],ex:`70 / ${fmt(g)} ≈ ${fmt(70/g)} Jahre. Nach doppelter Zeit verdoppelt es sich noch einmal: ×4. Folie: 2 % ⇒ nach ≈ 35 Jahren ≈ 2-fach.`,fig:G20.gr}; },
+ // Taschenrechner
+ vwT:R=>{ const v=()=>Math.round((100+R()*900)*10)/10, C=v()+1000, I=v(), G=v(), EX=v()+500, IM=v()+400;
+   return {t:'calc',m:'t',text:`Verwendungsrechnung (Mrd. €): C = ${fmt(C,1)}, I = ${fmt(I,1)}, G = ${fmt(G,1)}, Exporte ${fmt(EX,1)}, Importe ${fmt(IM,1)}.`,formula:['Y = C + I + G + (EX − IM)'],
+     fields:[['Außenbeitrag NX',r1(EX-IM),0.06],['BIP',r1(C+I+G+EX-IM),0.06]],ex:`NX = ${fmt(EX,1)} − ${fmt(IM,1)} = ${fmt(r1(EX-IM),1)}. Y = ${fmt(r1(C+I+G+EX-IM),1)}.`,fig:G20.vw}; },
+ deflT:R=>{ const real=Math.round((100+R()*400)*10)/10, bd=Math.round((97+R()*8)*10)/10, nom=Math.round(real*bd)/100;
+   const n1=r1(nom); return {t:'calc',m:'t',text:`Nominales BIP ${fmt(n1,1)} Mio. €, reales BIP in Preisen des Vorjahres ${fmt(real,1)} Mio. €. Runde auf eine Nachkommastelle.`,formula:['BIP-Deflator = (nominal)/(real) · 100'],
+     fields:[['BIP-Deflator',r1(n1/real*100),0.06],['Inflation zum Vorjahr (%)',r1(n1/real*100-100),0.06]],ex:`${fmt(n1,1)} / ${fmt(real,1)} · 100 = ${fmt(r1(n1/real*100),1)}. Inflation ${fmt(r1(n1/real*100-100),1)} %.`,fig:G20.nr}; },
+ chainT:R=>{ const a=Math.round((101+R()*6)*10)/10, b=Math.round((99+R()*6)*10)/10, nom=Math.round(300+R()*500), c=a*b/100;
+   return {t:'calc',m:'t',text:`BIP-Deflator gegenüber Vorjahr: Jahr 2 = ${fmt(a,1)}, Jahr 3 = ${fmt(b,1)} (Basisjahr 1 = 100). Nominales BIP in Jahr 3: ${nom} Mio. €.`,formula:['verkettet = (BD₂)/(100) · (BD₃)/(100) · 100','real (Preise Jahr 1) = (nominal)/(verketteter Deflator) · 100'],
+     fields:[['Verketteter Deflator Jahr 3',r2_20(c),0.02],['Reales BIP Jahr 3 in Preisen von Jahr 1',r1(nom/c*100),0.2]],ex:`${fmt(a/100,3)} · ${fmt(b/100,3)} · 100 = ${fmt(c)}. Real: ${nom} / ${fmt(c)} · 100 = ${fmt(nom/c*100,1)}.`,fig:G20.ch}; },
+ cdT:R=>{ const A=pickV(R,[1.5,2,2.5,3]), be=pickV(R,[0.3,0.4]), L=Math.round(40+R()*160), K=Math.round(L*(1+R()*5)), Y=A*Math.pow(L,1-be)*Math.pow(K,be);
+   return {t:'calc',m:'t',text:`Cobb-Douglas: Y = ${fmt(A)} · L<sup>${fmt(1-be)}</sup> · K<sup>${fmt(be)}</sup> mit L = ${L} und K = ${K}. Zwei Nachkommastellen.`,formula:['y = A · k^β mit k = K/L'],
+     fields:[['Kapitalintensität k',r2_20(K/L),0.011],['Output je Arbeitskraft y',r2_20(Y/L),0.02],['Output Y',r2_20(Y),Math.max(0.05,Y*0.002)]],
+     ex:`k = ${K}/${L} = ${fmt(K/L)}. y = ${fmt(A)} · ${fmt(K/L)}<sup>${fmt(be)}</sup> = ${fmt(Y/L)}. Y = y · L = ${fmt(Y)}.`,fig:G20.cd}; },
+ grT:R=>{ const g=pickV(R,[1.5,2,2.5,3]), t=pickV(R,[10,20,25,50]);
+   return {t:'calc',m:'t',text:`Das reale BIP wächst ${t} Jahre lang um ${fmt(g)} % pro Jahr.`,formula:['Wachstumsfaktor = (1 + g)^t','Verdopplungszeit ≈ (70)/(g in %)'],
+     fields:[['Wachstumsfaktor nach '+t+' Jahren',r2_20(Math.pow(1+g/100,t)),0.011],['Verdopplungszeit nach Faustregel (Jahre)',r1(70/g),0.06]],ex:`(1 + ${fmt(g/100,3)})<sup>${t}</sup> = ${fmt(Math.pow(1+g/100,t))}. 70 / ${fmt(g)} = ${fmt(70/g,1)} Jahre.`,fig:G20.gr}; },
+ tab:R=>{ // alte Klausur mit neuen Zahlen: 5 Jahre, je eine Lücke
+   const Y0=pickV(R,[2016,2018,2020]), re=[], bd=[], no=[]; let base=Math.round((90+R()*60)*10)/10;
+   for(let i=0;i<5;i++){ base=r1(base*(1+(R()*0.05-0.005))); re.push(base); bd.push(r1(98.5+R()*5.5)); no.push(r1(re[i]*bd[i]/100)); }
+   const n1=r1(re[1]*bd[1]/100), r3=r1(no[3]/bd[3]*100), b4=r1(no[4]/re[4]*100);
+   const f1=x=>x.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).replace('-','−'), row=(lab,a)=>[lab,...a.map(x=>x==null?'<b>?</b>':f1(x))];
+   return {t:'calc',m:'t',text:`Alte Klausur mit neuen Zahlen: Ergänze die fehlenden Einträge (eine Nachkommastelle).${tb20(['',...[0,1,2,3,4].map(d=>"'"+String(Y0+d).slice(2))],[row('Nominal (Mio. €)',[no[0],null,no[2],no[3],no[4]]),row('Real, Vorjahrespreise',[re[0],re[1],re[2],null,re[4]]),row('Deflator zum Vorjahr',[bd[0],bd[1],bd[2],bd[3],null]),row('Inflation (%)',[r1(bd[0]-100),null,null,r1(bd[3]-100),r1(b4-100)])])}`,
+     formula:['nominal = real · (Deflator)/(100)','real = (nominal)/(Deflator) · 100','Deflator = (nominal)/(real) · 100','Inflation = Deflator − 100'],
+     fields:[[`Nominales BIP ${Y0+1}`,n1,0.11],[`Inflation ${Y0+1} (%)`,r1(bd[1]-100),0.06],[`Inflation ${Y0+2} (%)`,r1(bd[2]-100),0.06],[`Reales BIP ${Y0+3}`,r3,0.11],[`BIP-Deflator ${Y0+4}`,b4,0.11]],
+     ex:`${Y0+1}: ${fmt(re[1],1)} · ${fmt(bd[1],1)}/100 = ${fmt(n1,1)}. Inflation = Deflator − 100: ${fmt(r1(bd[1]-100),1)} und ${fmt(r1(bd[2]-100),1)}. ${Y0+3}: ${fmt(no[3],1)} / ${fmt(bd[3],1)} · 100 = ${fmt(r3,1)}. ${Y0+4}: ${fmt(no[4],1)} / ${fmt(re[4],1)} · 100 = ${fmt(b4,1)}.`,fig:G20.nr}; }
+};
+const gen20=(keys,n)=>seed=>{ const R=rngV(seed); let o=[]; while(o.length<(n||keys.length)) o=o.concat(shufV(R,keys)); return o.slice(0,n||keys.length).map(k=>T20[k](R)); };
+// ---------------- Stufen ----------------
+const LV20=[
+// ===== V1 · Kapitel 20 =====
+{n:'V1 · BIP-Grundlagen',teil:'V1',grp:'k',d:'Teil 1 · Definition des BIP, Stromgröße, Inlandsprinzip, Endprodukte. Was zählt, was nicht?',fig:G20.ws,T:[
+ mc20('Was misst das Bruttoinlandsprodukt laut Vorlesung?','Den Marktwert aller Endprodukte, die in einem Jahr im Inland hergestellt werden.',['Den Marktwert aller Endprodukte, die Inländer in einem Jahr weltweit herstellen.','Den Marktwert aller in einem Jahr verkauften Güter, auch der gebrauchten.','Den Marktwert aller End- und Zwischenprodukte eines Jahres im Inland.'],
+  'Drei Merkmale: eine Periode (ein Jahr), im Inland (Inlandsprinzip, nicht die Staatsangehörigkeit) und nur Endprodukte. Zwischenprodukte stecken schon im Wert der Endprodukte, gebrauchte Güter wurden in früheren Jahren erfasst.'),
+ mc20('Welche Dimension hat das BIP?','Geldeinheit pro Zeiteinheit (z. B. €/Jahr), also eine Stromgröße.',['Geldeinheit zu einem Stichtag (z. B. €), also eine Bestandsgröße.','Gütermenge pro Zeiteinheit (z. B. Stück/Jahr), also eine Mengengröße.','Geldeinheit pro Einwohner (z. B. €/Kopf), also eine Durchschnittsgröße.'],
+  'Das BIP erfasst einen Strom über einen Zeitraum, wie ein Einkommen. Ein Bestand wäre zum Beispiel das Vermögen oder der Kapitalstock an einem Stichtag.'),
+ {t:'sort',text:'Erhöht die Transaktion das BIP dieses Jahres im Inland?',cats:['erhöht das BIP','erhöht das BIP nicht'],
+  items:[['Eine Werkstatt repariert einen Gebrauchtwagen.',0],['Kauf eines Gebrauchtwagens vom Nachbarn.',1],['Verschenken eines selbst genähten Kleidungsstücks.',1],['Import eines Käses aus der Schweiz.',1],['Ein Unternehmen baut im Inland eine neue Fabrikhalle.',0],['In Deutschland gebaute Autos werden nach Frankreich exportiert.',0]],
+  ex:'Die Reparatur ist eine neue Dienstleistung. Der Gebrauchtwagen wurde schon früher gezählt, das selbst genähte Kleid läuft nicht über den Markt (Subsistenz). Der Schweizer Käse wurde im Ausland produziert: Er erhöht C, wird aber als Import wieder abgezogen. Investitionen und Exporte sind inländische Produktion.'},
+ mc20('Review-Frage der Vorlesung: Welche Aussage über das BIP ist NICHT richtig?','Bei Inflation wächst das nominale BIP langsamer als das reale BIP.',['Das BIP folgt dem Inlandsprinzip und nicht dem Inländerprinzip.','Das BIP ist eine Stromgröße in Geldeinheiten pro Zeiteinheit.','Die Leistung der Subsistenzwirtschaft erfasst das BIP nicht.'],
+  'Bei Inflation steigen die Preise. Das nominale BIP enthält Mengen- und Preisanstieg und wächst deshalb schneller als das reale BIP, nicht langsamer.'),
+ mc20('Warum bewertet das BIP alle Güter mit Marktpreisen?','Die Güter sind verschieden; erst über Preise lassen sie sich addieren.',['Marktpreise rechnen die Inflation automatisch aus dem BIP heraus.','Marktpreise zeigen direkt, wie zufrieden die Menschen sind.','Marktpreise ersparen es, die produzierten Mengen zu erfassen.'],
+  'Äpfel und Fernseher kann man nicht direkt addieren. Der Preis ist der gemeinsame Wertmaßstab: BIP = P<sub>Äpfel</sub> · Menge Äpfel + P<sub>TV</sub> · Menge TVs + …'),
+ mc20('Warum führen Entstehung, Verwendung und Verteilung zum selben BIP?','Jeder Euro, der für Güter ausgegeben wird, ist eine Einnahme und wird zu Einkommen.',['Weil das Statistische Bundesamt die drei Werte am Ende gleichsetzt.','Weil in allen drei Rechnungen die Zwischenprodukte mitgezählt werden.','Weil die Haushalte ihr gesamtes Einkommen sparen und investieren.'],
+  'Der Wirtschaftskreislauf: Ausgaben der Haushalte (Verwendung) sind Einnahmen der Unternehmen (Entstehung), die als Löhne und Gewinne an die Haushalte zurückfließen (Verteilung).')
+]},
+{n:'V1 · Berechnungsmethoden',teil:'V1',grp:'k',d:'Teil 1 · Entstehung (Wertschöpfung), Verwendung (Y = C + I + G + NX) und Verteilung.',fig:G20.vw,gen:gen20(['ws','vw','ws','vw']),T:[
+ {t:'sort',text:'Zu welcher Berechnungsmethode gehört das?',cats:['Entstehung','Verwendung','Verteilung'],
+  items:[['Summe der Wertschöpfung aller Unternehmen',0],['C + I + G + NX',1],['Löhne, Gewinne und Kapitaleinkommen',2],['Produktionswert minus Vorleistungen',0],['Konsum, Investitionen und Staatsausgaben',1],['Arbeitnehmerentgelt und Vermögenseinkommen',2]],
+  ex:'Entstehung = Produktionsansatz (Wertschöpfung plus Gütersteuern minus Subventionen), Verwendung = Summe aller Ausgaben, Verteilung = Summe aller Einkommen.'},
+ T20.ws(rngV(2020)),
+ {t:'calc',m:'k',text:'Ein Land hat (in Mrd. €): Konsum C = 500, Investitionen I = 150, Staatsausgaben G = 200, Exporte 300, Importe 250.',formula:['NX = EX − IM','Y = C + I + G + NX'],
+  fields:[['Nettoexporte NX (Mrd. €)',50],['BIP Y (Mrd. €)',900]],ex:'NX = 300 − 250 = 50. Y = 500 + 150 + 200 + 50 = 900.',fig:G20.vw},
+ mc20('Ein Unternehmen importiert eine Maschine für 50 Mio. € und investiert damit. Wie ändert sich das BIP?','Gar nicht: I steigt um 50 Mio. €, NX sinkt um 50 Mio. €.',['Es steigt um 50 Mio. €, weil I um 50 Mio. € steigt.','Es sinkt um 50 Mio. €, weil die Importe steigen.','Es steigt um 100 Mio. €, weil I und Importe steigen.'],
+  'Die Maschine wurde im Ausland produziert. In Y = C + I + G + NX erhöht sie I, wird aber über die Importe (NX = EX − IM) wieder abgezogen. Im Inland ist nichts zusätzlich entstanden.',G20.vw),
+ mc20('Was ist der Außenbeitrag (Nettoexporte NX)?','Exporte minus Importe',['Importe minus Exporte','Exporte plus Importe','Exporte minus Investitionen'],'NX = EX − IM. In Deutschland 2024: 1.812,5 − 1.646,5 = 166,0 Mrd. €.',G20.vw),
+ mc20('Was ist die Wertschöpfung eines Unternehmens?','Wert der Produktion minus Wert der Vorleistungen',['Wert der Produktion plus Wert der Vorleistungen','Umsatz minus Löhne und Gehälter','Umsatz minus Steuern und Abgaben'],
+  'Nur was das Unternehmen selbst hinzufügt, zählt. So wird jedes Zwischenprodukt genau einmal erfasst.',G20.ws)
+]},
+{n:'V1 · Nominal & real',teil:'V1',grp:'k',d:'Teil 1 · Nominales BIP zu laufenden Preisen, reales BIP zu Vorjahrespreisen (Hotdogs und Hamburger).',fig:G20.nr,gen:gen20(['nr','nr','nr']),T:[
+ {t:'calc',m:'k',text:`Beispiel der Vorlesung: Hotdogs und Hamburger.${tb20(['Jahr','Preis Hotdog','Menge Hotdogs','Preis Hamburger','Menge Hamburger'],[['2014','1 €',100,'2 €',50],['2015','2 €',150,'3 €',100],['2016','3 €',200,'4 €',150]])}`,
+  formula:['nominal = Σ laufender Preis · Menge','real (Vorjahrespreise) = Σ Vorjahrespreis · aktuelle Menge'],
+  fields:[['Nominales BIP 2015 (€)',600],['Reales BIP 2015 in Preisen von 2014 (€)',350],['Nominales BIP 2016 (€)',1200],['Reales BIP 2016 in Preisen von 2015 (€)',850]],
+  ex:'2015 nominal: 2 · 150 + 3 · 100 = 600, real: 1 · 150 + 2 · 100 = 350. 2016 nominal: 3 · 200 + 4 · 150 = 1.200, real: 2 · 200 + 3 · 150 = 850.',fig:G20.nr},
+ mc20('Was zeigt das reale BIP?','Die Produktion bewertet zu konstanten Preisen, also nur die Mengenänderung.',['Die Produktion bewertet zu laufenden Preisen des aktuellen Jahres.','Die Produktion abzüglich der Abschreibungen auf das Realkapital.','Die Produktion je Einwohner, bereinigt um die Bevölkerung.'],
+  'Für das reale BIP werden die Mengen mit den Preisen des Vorjahres bewertet. Preisänderungen fallen heraus, deshalb misst die Änderungsrate des realen BIP das Wirtschaftswachstum.',G20.nr),
+ mc20('Das nominale BIP steigt um 10 %, die Preise steigen um 4 %. Wie stark ist das reale Wachstum ungefähr?','etwa 6 %',['etwa 14 %','etwa 2,5 %','etwa 40 %'],'Grob gilt: reales Wachstum ≈ nominales Wachstum − Inflation = 10 − 4 = 6 %. Genau: 1,10/1,04 − 1 = 5,8 %.',G20.nr),
+ mc20('Das nominale BIP ist gestiegen. Was folgt daraus?','Es wurde mehr produziert und/oder die Preise sind gestiegen.',['Es wurde auf jeden Fall mehr produziert als im Vorjahr.','Die Preise sind auf jeden Fall gestiegen, die Mengen gleich.','Das reale BIP ist auf jeden Fall um denselben Wert gestiegen.'],
+  'Das nominale BIP enthält Mengen und Preise. Erst der Vergleich mit dem realen BIP trennt beides.',G20.nr)
+]},
+{n:'V1 · Deflator & Inflation',teil:'V1',grp:'k',d:'Teil 1 · BIP-Deflator gegenüber dem Vorjahr, Inflation und Verkettung über mehrere Jahre.',fig:G20.ch,gen:gen20(['defl','chain','defl','chain']),T:[
+ {t:'calc',m:'k',text:'Nominales BIP 220 Mio. €, reales BIP in Preisen des Vorjahres 200 Mio. €.',formula:['BIP-Deflator = (nominales BIP)/(reales BIP) · 100'],fields:[['BIP-Deflator gegenüber Vorjahr',110],['Inflation zum Vorjahr (%)',10]],
+  ex:'220 / 200 · 100 = 110. Die Preise sind um 110 − 100 = 10 % gestiegen.',fig:G20.nr},
+T20.defl(rngV(31)), T20.chain(rngV(32)),
+ mc20('Der BIP-Deflator gegenüber dem Vorjahr beträgt 98. Was bedeutet das?','Das Preisniveau ist um 2 % gesunken (Deflation).',['Das Preisniveau ist um 2 % gestiegen (Inflation).','Das reale BIP ist um 2 % gesunken (Rezession).','Das nominale BIP ist um 98 % gestiegen.'],'Inflation = Deflator − 100 = −2 %. Das nominale BIP liegt dann unter dem realen BIP.',G20.nr),
+ mc20('Warum multipliziert man BIP-Deflatoren über mehrere Jahre, statt die Inflationsraten zu addieren?','Jede Rate bezieht sich auf das schon gestiegene Preisniveau des Vorjahres.',['Weil man Inflationsraten grundsätzlich nicht addieren darf.','Weil sich die Mengen jedes Jahr verdoppeln und das ausgleicht.','Weil der Deflator jedes Jahr wieder auf 100 zurückgesetzt wird.'],
+  'Wie beim Zinseszins: 71 % und 41 % ergeben nicht 112 %, sondern 1,71 · 1,41 − 1 = 141 %.',G20.ch)
+]},
+{n:'V1 · Klausur',teil:'V1',grp:'k',d:'Teil 1 · Alte Klausuraufgabe: Tabelle mit nominalem und realem BIP, Deflator und Inflation ergänzen.',fig:G20.nr,T:[
+ mc20('b) Worin unterscheiden sich nominales und reales BIP? (2 Punkte)','Nominal: laufende Preise. Real: konstante Preise (Vorjahr), Preisänderungen sind herausgerechnet.',['Nominal: inklusive Importe. Real: nur im Inland produzierte Güter, ohne Importe.','Nominal: vor Abschreibungen. Real: nach Abschreibungen auf das Realkapital.','Nominal: für das ganze Land. Real: pro Kopf, also geteilt durch die Bevölkerung.'],
+  'Steigt das nominale BIP, können Mengen oder Preise gestiegen sein. Das reale BIP bewertet die Mengen mit konstanten Preisen und zeigt so die reine Mengenänderung.',G20.nr),
+ {t:'sort',text:'Klausurtabelle: Welche Formel brauchst du für die Lücke?',items:[['Nominales BIP fehlt',0,['real · Deflator/100','nominal/Deflator · 100','nominal/real · 100','Deflator − 100']],['Reales BIP fehlt',1,['real · Deflator/100','nominal/Deflator · 100','nominal/real · 100','Deflator − 100']],['BIP-Deflator fehlt',2,['real · Deflator/100','nominal/Deflator · 100','nominal/real · 100','Deflator − 100']],['Inflation fehlt',3,['real · Deflator/100','nominal/Deflator · 100','nominal/real · 100','Deflator − 100']]],
+  ex:'Alles folgt aus einer Formel: Deflator = nominal/real · 100. Je nach Lücke umstellen. Inflation zum Vorjahr = Deflator − 100. Fehlt der Deflator, die Inflation aber nicht, geht es auch rückwärts: Deflator = Inflation + 100.'},
+ T20.defl(rngV(2013)), T20.chain(rngV(2014))
+]},
+// ===== V2 · Kapitel 21 =====
+{n:'V2 · Produktionsfaktoren',teil:'V2',grp:'k',d:'Teil 2 · Y = A · F(L, K, H, N): Realkapital, Humankapital, natürliche Ressourcen, technologisches Wissen. Wachstumspolitik.',fig:G20.pf1,T:[
+ {t:'sort',text:'Welcher Produktionsfaktor ist das?',items:[['Maschinen und Computer in einer Fabrik',0,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']],['Ausbildung und Berufserfahrung einer Mechatronikerin',1,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']],['Erdölvorkommen',2,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']],['Ein neues, besseres Produktionsverfahren',3,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']],['Ein Wald, der genutzt wird',2,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']],['Wissen um eine bessere Organisation der Arbeit',3,['Realkapital K','Humankapital H','Ressourcen N','Wissen A']]],
+  ex:'Realkapital = geschaffene Produktionsmittel, Humankapital = Wissen und Fähigkeiten der Arbeitskräfte, natürliche Ressourcen = in der Natur vorhanden (erneuerbar oder nicht), technologisches Wissen = Wissen der Gesellschaft um die besten Produktionswege.'},
+ mc20('Wodurch wird das reale BIP pro Kopf y = Y/L langfristig bestimmt?','Durch die Arbeitsproduktivität: Output je Arbeitsstunde.',['Durch die Höhe der Staatsausgaben je Einwohner.','Durch die Inflationsrate und den BIP-Deflator.','Durch die Größe der Bevölkerung eines Landes.'],
+  'Wohlstand hängt an der Produktivität. Sie hängt wiederum von Realkapital, Humankapital, Ressourcen und technischem Wissen je Arbeitskraft ab.',G20.pf1),
+ mc20('Was unterscheidet technologisches Wissen grundlegend von anderen Produktionsfaktoren?','Nutzer rivalisieren nicht: Wissen wird durch Nutzung nicht verbraucht.',['Wissen nutzt sich durch Gebrauch ab wie eine Maschine.','Wissen lässt sich durch Patente vollständig privatisieren.','Die Erträge von Innovationen sind sicher und gut planbar.'],
+  'Laut Vorlesung: keine Rivalität, sehr unsichere Erträge, nur begrenzt privatisierbar (Patente). Daher erzeugt Innovation positive externe Effekte.'),
+ mc20('Warum fördert der Staat Forschung und Entwicklung?','Innovation hat positive externe Effekte, der Markt forscht zu wenig.',['Innovation hat negative externe Effekte, die man ausgleichen muss.','Private Unternehmen dürfen laut Gesetz keine Forschung betreiben.','Forschung lohnt sich nur, wenn sie keine Patente hervorbringt.'],
+  'Andere profitieren vom neuen Wissen, ohne zu zahlen. Der Erfinder berücksichtigt diesen Nutzen nicht, deshalb ist die Marktmenge an Forschung zu gering (vgl. Kapitel 9).'),
+ {t:'sort',text:'Fördert die Maßnahme laut Vorlesung Produktivität und Wachstum?',cats:['fördert Wachstum','bremst Wachstum'],
+  items:[['Forschung und Entwicklung',0],['Bildung und Ausbildung',0],['Unsichere Eigentumsrechte und politische Instabilität',1],['Ersparnisbildung und Investitionen',0],['Hohe Handelsbarrieren',1],['Gesundheit der Bevölkerung',0]],
+  ex:'Wachstumspolitik laut Folie: F&E, Bildung, Ersparnis und Investitionen, sichere Eigentumsrechte und politische Stabilität (Institutionen), Freihandel, Gesundheit.'},
+ mc20('Wie geht Humankapital laut Vorlesung verloren?','Durch Vergessen, Ruhestand und Sterben.',['Durch Abnutzung von Maschinen.','Durch steigende Rohstoffpreise.','Durch Patente der Konkurrenz.'],'Humankapital wächst durch Bildung und Ausbildung und hat eine eigene „Abschreibung“: Wissen geht mit den Menschen verloren.')
+]},
+{n:'V2 · Skalenerträge',teil:'V2',grp:'k',d:'Teil 2 · Konstante Skalenerträge, Cobb-Douglas mit α + β = 1, intensive Form y = A · k^β.',fig:G20.cd,gen:gen20(['cd','cd','cd']),T:[
+ mc20('Review-Frage: Welche Funktion weist konstante Skalenerträge auf?','F(K, L) = K<sup>0,2</sup> · L<sup>0,8</sup>',['F(K, L) = K<sup>0,5</sup> · L<sup>1,5</sup>','F(K, L) = K<sup>0,3</sup> + L<sup>0,7</sup>','F(K, L) = K<sup>0,4</sup> · L<sup>0,4</sup>'],
+  'Bei Cobb-Douglas entscheidet die Summe der Exponenten: 0,2 + 0,8 = 1 ⇒ konstant. 0,5 + 1,5 = 2 steigend, 0,4 + 0,4 = 0,8 fallend. Die Summe K<sup>0,3</sup> + L<sup>0,7</sup> ist kein Produkt: (2K)<sup>0,3</sup> + (2L)<sup>0,7</sup> ≠ 2 · F.',G20.cd),
+ {t:'sort',text:'Welche Skalenerträge hat F(K, L)?',cats:['konstant','steigend','fallend'],
+  items:[['K<sup>0,5</sup> · L<sup>0,5</sup>',0],['K<sup>0,6</sup> · L<sup>0,6</sup>',1],['K<sup>0,3</sup> · L<sup>0,5</sup>',2],['K<sup>0,25</sup> · L<sup>0,75</sup>',0],['K · L',1],['K<sup>0,1</sup> · L<sup>0,4</sup>',2]],
+  ex:'Summe der Exponenten: = 1 konstant, > 1 steigend, < 1 fallend. Beispiel: (2K)<sup>0,6</sup>(2L)<sup>0,6</sup> = 2<sup>1,2</sup> · F > 2 · F.'},
+ T20.cd(rngV(2121)),
+ mc20('Y = A · L<sup>α</sup> · K<sup>β</sup> mit α + β = 1. Wie lautet die intensive Form?','y = A · k<sup>β</sup>',['y = A · k<sup>α</sup>','y = A · L<sup>α</sup> · k<sup>β</sup>','y = k<sup>α + β</sup>'],
+  'Durch L teilen: Y/L = A · L<sup>α</sup>K<sup>β</sup> / (L<sup>α</sup>L<sup>β</sup>) = A · (K/L)<sup>β</sup> = A · k<sup>β</sup>. Das geht nur bei konstanten Skalenerträgen.',G20.cd),
+ mc20('Konstante Skalenerträge: Alle Inputs werden verdreifacht, die Technologie bleibt gleich. Was passiert mit dem Output?','Er verdreifacht sich.',['Er verdoppelt sich.','Er verneunfacht sich.','Er bleibt gleich.'],'A · F(3L, 3K, 3H, 3N) = 3 · A · F(L, K, H, N) = 3Y.'),
+ {t:'calc',m:'k',text:'Y = 10 · L<sup>0,5</sup> · K<sup>0,5</sup> mit L = 25 und K = 100.',formula:['y = Y/L, k = K/L'],fields:[['Output Y',500],['Kapitalintensität k',4],['Output je Arbeitskraft y',20]],
+  ex:'Y = 10 · 5 · 10 = 500. k = 100/25 = 4. y = 500/25 = 20 = 10 · √4 (intensive Form).',fig:G20.pf}
+]},
+{n:'V2 · Grenzertrag & Catch-up',teil:'V2',grp:'k',d:'Teil 2 · Abnehmende Grenzerträge (konkave Pro-Kopf-Produktion), Catch-up-Effekt und bedingte Konvergenz.',fig:G20.pf,gen:gen20(['mpk','mpk','mpk']),T:[
+ {t:'calc',m:'k',text:'Pro-Kopf-Produktion y = k<sup>0,5</sup>. (Kopfrechnen)',fields:[['y bei k = 4',2],['y bei k = 9',3],['y bei k = 100',10],['y bei k = 121',11]],
+  ex:'Von k = 4 auf 9 (+5) steigt y um 1. Von 100 auf 121 (+21) steigt y ebenfalls nur um 1. Je mehr Kapital schon da ist, desto weniger bringt zusätzliches.',fig:G20.pf},
+ mc20('Wie lautet der Grenzertrag des Kapitals für y = k<sup>β</sup>?','∂y/∂k = β · k<sup>β − 1</sup> > 0',['∂y/∂k = k<sup>β − 1</sup> > 0','∂y/∂k = β · k<sup>β + 1</sup> > 0','∂y/∂k = (β − 1) · k<sup>β</sup> < 0'],
+  'Potenzregel. Weil 0 < β < 1, ist die erste Ableitung positiv: mehr Kapital, mehr Output.',G20.pf),
+ mc20('Warum sind die Grenzerträge bei y = k<sup>β</sup> mit 0 < β < 1 abnehmend?','Weil ∂²y/∂k² = (β − 1) · β · k<sup>β − 2</sup> < 0, die Funktion ist konkav.',['Weil ∂²y/∂k² = (β − 1) · β · k<sup>β − 2</sup> > 0, die Funktion ist konvex.','Weil ∂y/∂k = β · k<sup>β − 1</sup> < 0, die Funktion fällt.','Weil ∂²y/∂k² = β · k<sup>β − 2</sup> > 0, die Funktion ist linear.'],
+  '(β − 1) < 0 und β · k<sup>β − 2</sup> > 0: das Produkt ist negativ. Die Steigung nimmt ab – genau wie in Mathe 1, Kap. 7.2.',G20.pf),
+ mc20('Review-Frage: Welche Aussage über den Catch-up-Effekt stimmt NICHT?','Er tritt auf, wenn die Pro-Kopf-Produktion zunehmende Grenzerträge hat.',['Kapitalarme Länder profitieren stärker von zusätzlichem Realkapital.','Er tritt auf, wenn die Pro-Kopf-Produktionsfunktion konkav verläuft.','Länder mit sehr hohem Kapitalstock wachsen langfristig eher langsam.'],
+  'Ursache des Catch-up-Effekts sind abnehmende (nicht zunehmende) Grenzerträge des Kapitals: Bei wenig Kapital bringt jede Einheit viel.',G20.pf),
+ mc20('Was bedeutet bedingte Konvergenz?','Je weiter ein Land unter seinem langfristigen Pfad liegt, desto größer sein Aufholpotenzial.',['Alle Länder erreichen automatisch dasselbe BIP pro Kopf, egal unter welchen Bedingungen.','Reiche Länder wachsen immer schneller als arme Länder mit gleicher Struktur.','Arme Länder können nur aufholen, wenn reiche Länder schrumpfen.'],
+  '„Bedingt“ heißt: unter vergleichbaren strukturellen Bedingungen. Aufholen ist möglich, aber nicht automatisch.',G20.pf),
+ mc20('Eine Volkswirtschaft erhöht dauerhaft ihre Sparquote. Was folgt laut Zusammenfassung?','Die Wachstumsrate steigt vorübergehend und sinkt dann wieder.',['Die Wachstumsrate steigt dauerhaft auf ein höheres Niveau.','Die Wachstumsrate sinkt sofort, weil weniger konsumiert wird.','Die Wachstumsrate bleibt unverändert, weil Sparen nichts bewirkt.'],
+  'Mehr Ersparnis heißt mehr Investitionen und mehr Kapital. Wegen der abnehmenden Grenzerträge bringt jede weitere Einheit aber weniger, das Wachstum verlangsamt sich wieder. Dauerhaftes Wachstum kommt vor allem aus Humankapital und technischem Fortschritt.',G20.pf)
+]},
+{n:'V2 · BIP & Wohlstand',teil:'V2',grp:'k',d:'Teil 2 · BIP pro Kopf als Wohlstandsindikator, fünf Mess- und Erfassungsprobleme, HDI und W3-Indikatoren.',fig:G20.ent,T:[
+ mc20('Warum ist das BIP pro Kopf das meistverwendete Einzelmaß für Wohlstand?','Es zeigt Konsummöglichkeiten und hängt positiv mit Bildung und Lebenserwartung zusammen.',['Es erfasst alle Leistungen, auch unbezahlte Arbeit im Haushalt.','Es zieht den Verbrauch von Naturkapital vollständig ab.','Es zeigt genau, wie das Einkommen in der Bevölkerung verteilt ist.'],
+  'Die drei falschen Optionen sind genau die Schwächen des BIP: Subsistenzwirtschaft fehlt, Naturkapital wird nicht abgezogen, die Verteilung bleibt ausgeblendet.'),
+ {t:'sort',text:'Welches Problem des BIP als Wohlstandsmaß liegt vor?',items:[['Ein im Dienst schlafender Beamter zählt so viel wie ein arbeitender.',0,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']],['Eltern betreuen ihre Kinder unbezahlt zu Hause.',1,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']],['Ein Wald wird übernutzt und schrumpft.',2,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']],['Bei gleichem Einkommen arbeiten die Menschen weniger.',3,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']],['Schwarzarbeit wird nur geschätzt.',1,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']],['Das Einkommen konzentriert sich bei wenigen.',3,['ohne Marktpreis','nicht erfasst','Nachhaltigkeit','Freizeit/Verteilung']]],
+  ex:'Problem 1: Staatsleistungen ohne Marktpreis werden nach Kosten bewertet. Problem 2: Subsistenz und Schattenwirtschaft fehlen oder sind geschätzt. Problem 3: Abbau von Naturkapital wird nicht abgezogen. Problem 4 und 5: Freizeit und Verteilung bleiben außen vor.'},
+ mc20('Woraus besteht der Human Development Index (HDI)?','Lebenserwartung, Bildung und Lebensstandard',['Lebenserwartung, Umweltqualität und Freizeit','Bildung, Einkommensverteilung und Freizeit','Lebensstandard, Staatsquote und Inflation'],'Soziale Disparitäten und Einkommensunterschiede berücksichtigt der HDI weitgehend nicht.'),
+ mc20('Welche drei Bereiche umfasst das W3-Indikatorenset der Enquete-Kommission?','Materieller Wohlstand, Soziales/Teilhabe und Ökologie',['Materieller Wohlstand, Inflation und Arbeitslosigkeit','Wachstum, Staatsverschuldung und Ökologie','Bildung, Gesundheit und Lebenserwartung'],'„Wachstum, Wohlstand, Lebensqualität“: Neben dem materiellen Wohlstand stehen gleichrangig Soziales und Teilhabe sowie Ökologie.'),
+ mc20('Wie werden Leistungen des Staates ohne Marktpreis im BIP bewertet?','Nach ihren Kosten',['Nach ihrem Nutzen für die Bürger','Gar nicht, sie fehlen im BIP','Nach den Preisen privater Anbieter'],'Problem: Die Bewertung nach Kosten sagt nichts über die tatsächliche Leistung aus.'),
+ mc20('Was berücksichtigt das BIP laut Folie nicht systematisch?','Den Abbau und die Schädigung von Naturkapital.',['Den Verschleiß von Realkapital über Abschreibungen.','Die Produktion von Dienstleistungen im Inland.','Die Investitionen der Unternehmen in Maschinen.'],'Das BIP misst die laufende Produktion, nicht die Änderung des Vermögens. Holzverkauf erhöht die Produktion, auch wenn dabei der Waldbestand sinkt.')
+]},
+{n:'V2 · Wachstum & Grenzen',teil:'V2',grp:'k',d:'Teil 2 · Exponentielles Wachstum, relative und absolute Entkopplung, Rebound-Effekt, Green Growth, Postwachstum, Degrowth.',fig:G20.gr,gen:gen20(['dbl','dbl']),T:[
+ T20.dbl(rngV(2121)),
+ mc20('Konstant 2 % reales Wachstum: Wie groß ist das BIP nach 100 Jahren laut Folie ungefähr?','etwa 7-mal so groß',['etwa 3-mal so groß','etwa 2-mal so groß','etwa 200-mal so groß'],'1,02<sup>100</sup> ≈ 7,2. Prozentuales Wachstum ist exponentiell: nach 300 Jahren ≈ 380-fach, nach 1.000 Jahren ≈ 398 Mio.-fach.',G20.gr),
+ mc20('Was ist der Unterschied zwischen relativer und absoluter Entkopplung?','Relativ: Ressourcen wachsen langsamer als das BIP. Absolut: Ressourcen sinken.',['Relativ: Ressourcen sinken. Absolut: Ressourcen wachsen langsamer als das BIP.','Relativ: das BIP sinkt. Absolut: das BIP sinkt schneller als die Ressourcen.','Relativ und absolut bedeuten dasselbe, nur in anderen Einheiten.'],
+  'Für Nachhaltigkeit zählt die absolute Belastung der Umwelt. Relative Entkopplung reicht nicht, wenn das BIP schnell wächst.',G20.ent),
+ mc20('Was beschreibt der Rebound-Effekt?','Effizienzgewinne werden durch höhere Nachfrage teilweise aufgehoben.',['Effizienzgewinne verringern die Nachfrage nach dem Gut zusätzlich.','Das BIP springt nach einer Krise schnell auf den alten Pfad zurück.','Ressourcenpreise steigen, wenn die Effizienz steigt.'],'Beispiel: Sparsamere Autos machen das Fahren billiger, also wird mehr gefahren.',G20.ent),
+ {t:'sort',text:'Welche Perspektive auf weiteres Wachstum ist gemeint?',cats:['Green Growth','Postwachstum','Degrowth'],
+  items:[['Weiteres Wachstum innerhalb ökologischer Grenzen durch Innovation und Effizienz',0],['Institutionen so gestalten, dass Wohlergehen nicht von ständigem BIP-Wachstum abhängt',1],['Ressourcenintensive Produktion und Konsum in reichen Ländern gezielt reduzieren',2],['Strukturwandel hin zu sauberer Technik',0],['Rente und Sozialstaat unabhängig vom Wachstum finanzieren',1]],
+  ex:'Gemeinsames Ziel: Wohlstand innerhalb ökologischer Grenzen. Die Ansätze unterscheiden sich, schließen sich aber nicht vollständig aus.'},
+ {t:'sort',text:'Welche Maßnahme passt laut Vorlesung zum Problem?',items:[['Negative Externalitäten von Emissionen',0,['CO₂-Bepreisung','Forschungsförderung','Internationale Kooperation']],['Positive Externalitäten von Innovationen',1,['CO₂-Bepreisung','Forschungsförderung','Internationale Kooperation']],['Klimaschutz als globales öffentliches Gut',2,['CO₂-Bepreisung','Forschungsförderung','Internationale Kooperation']]],
+  ex:'Das sind die Instrumente aus Kapitel 8 und 9: Pigou-Steuer gegen negative, Subvention für positive Externalitäten, Kooperation gegen Trittbrettfahren beim öffentlichen Gut. Entscheidend ist auch die Richtung des technischen Fortschritts.'},
+ mc20('Was gilt laut Folie „Wachstum – Mittel oder Selbstzweck?“','Unbegrenztes materielles Wachstum ist nicht möglich, reales BIP-Wachstum nicht garantiert.',['Unbegrenztes materielles Wachstum ist möglich, reales BIP-Wachstum ist garantiert.','Gesellschaftlicher Fortschritt ist ohne ständiges BIP-Wachstum unmöglich.','Reales BIP-Wachstum ist auf einer endlichen Erde ausgeschlossen.'],
+  'Materielles Wachstum: auf einer endlichen Erde nicht dauerhaft möglich. Reales BIP-Wachstum: theoretisch denkbar, empirisch weder nachgewiesen noch garantiert. Fortschritt: grundsätzlich auch ohne BIP-Wachstum möglich.')
+]},
+{n:'V1 + V2 · Klausur',grp:'k',d:'Teil 1 und 2 gemischt: Wertschöpfung, Verwendung, Deflator, Skalenerträge, Grenzertrag und Verdopplungszeit. Mit „Neue Zahlen“ beliebig oft.',fig:G20.pf,gen:gen20(['ws','vw','nr','defl','chain','cd','mpk','dbl'],8),T:[]},
+// ===== Taschenrechner =====
+{n:'V1 · Rechnen',teil:'V1',grp:'t',d:'Teil 1 · Verwendungsrechnung, Deflator, Inflation und Verkettung mit krummen Zahlen.',fig:G20.vw,gen:gen20(['vwT','deflT','chainT','deflT'],5),T:[
+ {t:'calc',m:'t',text:'Deutschland 2024 (Destatis, Mrd. €): Konsumausgaben 3.233,1, Bruttoinvestitionen 906,2, Exporte 1.812,5, Importe 1.646,5.',formula:['Y = C + I + NX (Konsum enthält privaten und staatlichen Konsum)'],
+  fields:[['Außenbeitrag NX',166,0.06],['BIP',4305.3,0.06]],ex:'NX = 1.812,5 − 1.646,5 = 166,0. BIP = 3.233,1 + 906,2 + 166,0 = 4.305,3 Mrd. €. Verteilungsseite: Volkseinkommen 3.184,3 + Abschreibungen 887,0 + Produktions- und Importabgaben 387,7 − Primäreinkommen aus dem Ausland 153,7 = 4.305,3.',fig:G20.vw},
+ {t:'calc',m:'t',text:'Hotdog-Beispiel: 2015 nominal 600 €, real (Preise 2014) 350 €. 2016 nominal 1.200 €, real (Preise 2015) 850 €. Eine Nachkommastelle.',formula:['BD = (nominal)/(real) · 100','verkettet = (BD₂₀₁₅)/(100) · (BD₂₀₁₆)/(100) · 100'],
+  fields:[['BIP-Deflator 2015',171.4,0.11],['BIP-Deflator 2016',141.2,0.11],['Verketteter Deflator 2016 gegenüber 2014',242,0.9]],
+  ex:'600/350 · 100 = 171,4 und 1.200/850 · 100 = 141,2. Verkettet: 1,714 · 1,412 · 100 ≈ 242. Die Folie rundet vorher auf 171 und 141 und kommt so auf 241. Inflation 2014 bis 2016 also rund 141 %.',fig:G20.ch},
+ {t:'calc',m:'t',text:'Mit dem verketteten Deflator 241 (Folie): Nominales BIP 2016 = 1.200 €.',formula:['real (Preise 2014) = (nominal)/(verketteter Deflator) · 100'],fields:[['Reales BIP 2016 in Preisen von 2014 (€)',497.9,2.5],['Reales Wachstum 2014–2016 bei 200 € in 2014 (%)',149,1.6]],
+  ex:'1.200 / 241 · 100 ≈ 498 (Folie: ≈ 500). Wachstum: (498 − 200) / 200 ≈ 149 % (Folie mit 500: 150 %).',fig:G20.ch}
+,
+ T20.vwT(rngV(51)), T20.deflT(rngV(52)), T20.chainT(rngV(53))
+]},
+{n:'V1 · Klausur',teil:'V1',grp:'t',d:'Teil 1 · Die alte Klausuraufgabe (Tabelle ergänzen), dazu Varianten mit neuen Zahlen. „Neue Zahlen“ erzeugt immer neue Tabellen.',fig:G20.nr,gen:gen20(['tab','tab','tab']),T:[
+ {t:'calc',m:'t',text:`Alte Klausur: Ein Student hat für seine Bachelorarbeit eine Tabelle zusammengestellt. Durch ein Missgeschick wurden Einträge gelöscht. a) Ergänze sie (eine Nachkommastelle, 5 Punkte).${tb20(['',"'12","'13","'14","'15","'16"],[['Nominal (Mio. €)','120,2','<b>?</b>','130,6','135,2','137,0'],['Real, Vorjahrespreise','118,4','124,9','129,8','<b>?</b>','132,4'],['Deflator zum Vorjahr','101,5','99,8','100,6','102,4','<b>?</b>'],['Inflation (%)','1,5','<b>?</b>','<b>?</b>','2,4','3,5']])}`,
+  formula:['nominal = real · (Deflator)/(100)','real = (nominal)/(Deflator) · 100','Deflator = (nominal)/(real) · 100','Inflation = Deflator − 100'],
+  fields:[['Nominales BIP 2013',124.7,0.06],['Inflation 2013 (%)',-0.2,0.02],['Inflation 2014 (%)',0.6,0.02],['Reales BIP 2015',132,0.06],['BIP-Deflator 2016',103.5,0.06]],
+  ex:'2013: 124,9 · 99,8/100 = 124,65 ≈ 124,7. Inflation 2013: 99,8 − 100 = −0,2 %, 2014: 100,6 − 100 = 0,6 %. 2015: 135,2 / 102,4 · 100 = 132,03 ≈ 132,0. 2016: 137,0 / 132,4 · 100 = 103,47 ≈ 103,5 (passt zur Inflation von 3,5 %).',fig:G20.nr},
+ T20.tab(rngV(2016)), T20.tab(rngV(2017))
+]},
+{n:'V2 · Rechnen',teil:'V2',grp:'t',d:'Teil 2 · Cobb-Douglas mit Dezimalexponenten, Kapitalintensität, Wachstumsfaktoren.',fig:G20.cd,gen:gen20(['cdT','grT','cdT','grT'],4),T:[
+ {t:'calc',m:'t',text:'Konstant 2 % reales Wachstum pro Jahr (Folie „Ist stetiges Wachstum möglich?“). Zwei Nachkommastellen.',formula:['Faktor = 1,02^t'],
+  fields:[['Faktor nach 35 Jahren',2,0.011],['Faktor nach 100 Jahren',7.24,0.011],['Faktor nach 300 Jahren (ganze Zahl)',380,1.5]],ex:'1,02<sup>35</sup> = 2,00, 1,02<sup>100</sup> = 7,24, 1,02<sup>300</sup> ≈ 380. Darum wäre ein ebenso wachsender Ressourcenverbrauch auf Dauer nicht möglich.',fig:G20.gr},
+ T20.cdT(rngV(41)), T20.grT(rngV(42)), T20.cdT(rngV(43))
+]},
+{n:'V1 + V2 · Klausur',grp:'t',d:'Teil 1 und 2 gemischt mit Taschenrechner: Klausurtabelle, Verkettung, Cobb-Douglas und Wachstumsfaktoren.',fig:G20.nr,gen:gen20(['tab','chainT','cdT','grT','vwT'],5),T:[]}
+];
+LV20.forEach((l,i)=>{ if(!l.T.length&&l.gen) l.T=l.gen(20261204+i); });
+function initK20(){ if(!ST.k20Seeds) ST.k20Seeds={}; LV20.forEach((l,i)=>{ if(l.gen&&ST.k20Seeds[i]!=null) l.T=l.gen(ST.k20Seeds[i]); }); }
+function newNumbers20(l){ if(!LV20[l].gen) return; ST.k20Seeds[l]=Math.floor(Math.random()*1e9); LV20[l].T=LV20[l].gen(ST.k20Seeds[l]); RES[l]=LV20[l].T.map(()=>null); cur={l,i:0}; save(); renderLevels(); renderTask(); }
+// ---------------- Labor ----------------
+const lab20={m:'P',A:1,b:0.5,k:16,g:2,t:35};
+function renderLab20(){
+  animId++; dragCb=null; areaCb=null; levelsEl.hidden=true; minibox.hidden=true;
+  const sl=(id,lab,v,mn,mx,st)=>`<div class="sl2"><div class="top"><span>${lab}</span><span id="v${id}"></span></div><input type="range" id="r${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${lab}"></div>`;
+  let h=`<div class="lab"><div class="seg" style="margin-bottom:14px"><button id="m20P" class="${lab20.m==='P'?'on':''}">Produktionsfunktion</button><button id="m20G" class="${lab20.m==='G'?'on':''}">Exponentielles Wachstum</button></div>`;
+  if(lab20.m==='P') h+=`<h2>Pro-Kopf-Produktion y = A · k<sup>β</sup></h2><p>Stell Technologie A, Exponent β und die Kapitalintensität k ein. Unten siehst du, wie viel eine zusätzliche Einheit Kapital bringt – und warum arme Länder aufholen können.</p>
+   ${sl('A','Technologie A',lab20.A,0.5,3,0.1)}${sl('b','Exponent β',lab20.b,0.1,0.9,0.05)}${sl('k','Kapital je Arbeitskraft k',lab20.k,1,120,1)}<div class="calcline" id="cl20"></div><div class="readout" id="ro20"></div><div class="note" id="n20"></div>`;
+  else h+=`<h2>Wachstum mit konstanter Rate</h2><p>Prozentuales Wachstum ist exponentiell. Stell Rate und Zeitraum ein und vergleiche mit der Faustregel 70/g.</p>
+   ${sl('g','Wachstumsrate g (% pro Jahr)',lab20.g,0.5,7,0.5)}${sl('t','Jahre t',lab20.t,1,150,1)}<div class="calcline" id="cl20"></div><div class="readout" id="ro20"></div><div class="note">Folie: 2 % pro Jahr ⇒ nach 35 Jahren ≈ 2-fach, nach 100 Jahren ≈ 7-fach, nach 300 Jahren ≈ 380-fach.</div>`;
+  panel.innerHTML=h+'</div>';
+  document.getElementById('m20P').onclick=()=>{lab20.m='P';renderLab20();}; document.getElementById('m20G').onclick=()=>{lab20.m='G';renderLab20();};
+  if(lab20.m==='P'){ const upd=()=>{ const L=lab20, y=x=>L.A*Math.pow(x,L.b), mp=x=>L.A*L.b*Math.pow(x,L.b-1), ymax=y(130)*1.15;
+      ['A','b','k'].forEach(k=>{document.getElementById('v'+k).textContent=fmt(L[k]);});
+      drawScene({Qmax:130,Pmax:ymax,x:'Realkapital je Arbeitskraft k',y:'Output je Arbeitskraft y',curves:[{type:'fq',f:y,col:'var(--dem)',label:'y',lq:120}],
+        points:[{Q:L.k,P:y(L.k),tags:1,col:'var(--sup)'}],lines:[[L.k,y(L.k),Math.min(130,L.k+15),y(L.k)+15*mp(L.k),'var(--sup)']],legend:[LG20.y,['','var(--sup)','Tangente: Grenzertrag']]});
+      document.getElementById('cl20').innerHTML=`y = ${fmt(L.A)} · ${fmt(L.k)}<sup>${fmt(L.b)}</sup> = ${fmt(y(L.k))} · ∂y/∂k = ${fmt(L.b)} · ${fmt(L.A)} · ${fmt(L.k)}<sup>${fmt(L.b-1)}</sup> = ${fmt(mp(L.k),3)}`;
+      document.getElementById('ro20').innerHTML=rd([['y bei k',fmt(y(L.k))],['Grenzertrag bei k',fmt(mp(L.k),3)],['+1 k bei k = 4',fmt(y(5)-y(4),3)],['+1 k bei k = 100',fmt(y(101)-y(100),3)]]);
+      document.getElementById('n20').innerHTML=`Bei k = 4 bringt eine Einheit Kapital <b>${fmt((y(5)-y(4))/(y(101)-y(100)),1)}-mal</b> so viel wie bei k = 100. Das ist der Catch-up-Effekt. Ein höheres A hebt die ganze Kurve an – technischer Fortschritt ermöglicht dauerhaftes Wachstum.`; };
+    ['A','b','k'].forEach(k=>document.getElementById('r'+k).oninput=e=>{lab20[k]=+e.target.value;upd();}); upd(); }
+  else { const upd=()=>{ const L=lab20, f=Math.pow(1+L.g/100,L.t), Tmax=Math.max(L.t*1.1,20);
+      document.getElementById('vg').textContent=fmt(L.g)+' %'; document.getElementById('vt').textContent=L.t;
+      drawScene({Qmax:Tmax,Pmax:Math.max(2.5,f*1.2),x:'Jahre',y:'Vielfaches des Startwerts',curves:[{type:'fq',f:t=>Math.pow(1+L.g/100,t),col:'var(--dem)',label:fmt(L.g)+' %',lq:Tmax*0.9}],points:[{Q:L.t,P:f,tags:1,ptag:fmt(f)}],legend:[['','var(--dem)','(1 + g)<sup>t</sup>']]});
+      document.getElementById('cl20').innerHTML=`(1 + ${fmt(L.g/100,3)})<sup>${L.t}</sup> = ${fmt(f)} · Verdopplungszeit ≈ 70 / ${fmt(L.g)} = ${fmt(70/L.g,1)} Jahre`;
+      document.getElementById('ro20').innerHTML=rd([['Wachstumsfaktor',fmt(f)],['Verdopplungszeit (Faustregel)',fmt(70/L.g,1)+' Jahre'],['Verdopplungszeit (genau)',fmt(Math.log(2)/Math.log(1+L.g/100),1)+' Jahre'],['Verdopplungen in t',fmt(L.t*L.g/70,1)]]); };
+    ['g','t'].forEach(k=>document.getElementById('r'+k).oninput=e=>{lab20[k]=+e.target.value;upd();}); upd(); }
+}
+// ---------------- Formeln ----------------
+function renderForm20(){
+  animId++; dragCb=null; areaCb=null; levelsEl.hidden=true; minibox.hidden=true; drawScene(G20.pf(1));
+  const R1=[
+   ['BIP = Σ Preis · Menge (nur Endprodukte)','Definition: Marktwert aller Endprodukte, die in einem Jahr im Inland hergestellt werden.','Stromgröße in €/Jahr; Inlandsprinzip; gebrauchte Güter und Zwischenprodukte zählen nicht.'],
+   ['Wertschöpfung = Produktionswert − Vorleistungen','Entstehungsrechnung: BIP = Σ Wertschöpfung (+ Gütersteuern − Subventionen).','So wird jedes Zwischenprodukt genau einmal gezählt.'],
+   ['Y = C + I + G + NX','Verwendungsrechnung.','Summe aller Ausgaben für inländische Produktion.'],
+   ['NX = EX − IM','Außenbeitrag (Nettoexporte).','Importe stecken in C, I oder G und werden hier wieder abgezogen.'],
+   ['BIP<sub>real</sub> = Σ Vorjahrespreis · aktuelle Menge','Reales BIP in Preisen des Vorjahres.','Preisänderungen fallen heraus, es bleibt die Mengenänderung = Wachstum.'],
+   ['BIP-Deflator = (nominales BIP)/(reales BIP) · 100','Preisniveau gegenüber dem Vorjahr (Klausurtabelle).','Zerlegt das nominale BIP in Menge (real) und Preis (Deflator).'],
+   ['nominales BIP = reales BIP · (BIP-Deflator)/(100)','Fehlendes nominales BIP in der Tabelle.','Umstellung der Deflator-Formel.'],
+   ['Inflation (%) = BIP-Deflator − 100','Inflation zum Vorjahr.','Deflator 102,4 ⇒ 2,4 %; unter 100 ⇒ Deflation.'],
+   ['BD<sub>verkettet</sub> = (BD₁)/(100) · (BD₂)/(100) · 100','Deflator über mehrere Jahre (Basisjahr).','Raten werden multipliziert wie beim Zinseszins, nicht addiert.']];
+  const R2=[
+   ['Y = A · F(L, K, H, N)','Produktionsfunktion mit Wissen A, Arbeit L, Real- und Humankapital K, H, Ressourcen N.','Wohlstand hängt an der Produktivität dieser Faktoren.'],
+   ['A · F(xL, xK, xH, xN) = x · Y','Konstante Skalenerträge.','Alle Inputs verdoppeln ⇒ Output verdoppelt sich.'],
+   ['Y = A · L<sup>α</sup> · K<sup>β</sup>, α + β = 1','Cobb-Douglas mit konstanten Skalenerträgen.','Summe der Exponenten > 1 steigend, < 1 fallend.'],
+   ['y = (Y)/(L) = A · k<sup>β</sup>, k = (K)/(L)','Intensive Form (pro Kopf).','Bei konstanten Skalenerträgen hängt y nur von k ab.'],
+   ['∂y/∂k = β · k<sup>β − 1</sup> > 0','Grenzertrag des Kapitals.','Mehr Kapital ⇒ mehr Output je Kopf.'],
+   ['∂²y/∂k² = (β − 1) · β · k<sup>β − 2</sup> < 0','Abnehmende Grenzerträge (konkav).','Ursache des Catch-up-Effekts: Kapitalarme Länder profitieren mehr.'],
+   ['Faktor = (1 + g)<sup>t</sup>','Wachstum mit konstanter Rate g über t Jahre.','2 %: 35 Jahre ≈ 2-fach, 100 Jahre ≈ 7-fach.'],
+   ['Verdopplungszeit ≈ (70)/(g in %)','Faustregel.','Schnelle Kopfrechnung für exponentielles Wachstum.']];
+  const grp=(n,t,rows)=>`<div class="fgroup"><h3><span>${n}</span>${t}</h3>${rows.map(r=>`<div class="frow"><div class="fm">${fx(r[0])}</div><div class="fw"><b>Wofür:</b> ${r[1]}</div><div class="fy"><b>Warum:</b> ${r[2]}</div></div>`).join('')}</div>`;
+  panel.innerHTML=`<div class="lab"><h2>Formeln in Kapitel 20 und 21</h2><p class="fintro">Wofür du welche Formel brauchst und warum. Diagramm: y = k<sup>0,5</sup> mit dem Catch-up-Effekt.</p>${grp(1,'Vorlesung 1 · Kapitel 20: Volkswirtschaftliche Gesamtrechnung',R1)}${grp(2,'Vorlesung 2 · Kapitel 21: Produktion und Wachstum',R2)}
+   <div class="fgroup"><h3><span>3</span>Rezept für die Klausurtabelle (V1)</h3><ol class="recipe"><li>Je Lücke die Formel wählen, in der nur sie unbekannt ist.</li><li>Nominal fehlt: real · Deflator / 100.</li><li>Real fehlt: nominal / Deflator · 100.</li><li>Deflator fehlt: nominal / real · 100 (oder Inflation + 100).</li><li>Inflation fehlt: Deflator − 100.</li><li>Erst am Ende auf eine Nachkommastelle runden.</li></ol></div></div>`;
+}
+
 // ================= Abfrage (je Kapitel getrennt) =================
 const CH={k3:{LV:LV3,tag:'Kap. 3.2',eb:'Einführung in die VWL · Kapitel 3 Teil 2',h1:'<span class="e">Elastizität</span> und ihre <span class="u">Anwendungen</span>'},
           k5:{LV:LV5,tag:'Kap. 5',eb:'Einführung in die VWL · Kapitel 5',h1:'Unternehmen in <span class="s">Wettbewerbs</span><span class="d">märkten</span>',form:()=>renderForm5()},
@@ -2883,7 +3184,8 @@ const CH={k3:{LV:LV3,tag:'Kap. 3.2',eb:'Einführung in die VWL · Kapitel 3 Teil
           k8:{LV:LV8,tag:'Kap. 8 · 9',eb:'Einführung in die VWL · Kapitel 8 und 9 · Ineffizienz von Märkten',h1:'Öffentliche Güter und <span class="d">Externalitäten</span>',form:()=>renderForm8()},
           kv:{LV:LVV,tag:'Vertiefung',eb:'Einführung in die VWL · Kapitel 9 · Vertiefung mit Zufallszahlen',h1:'<span class="s">Vermeidungs</span>training',form:()=>renderFormV()},
           k11:{LV:LV11,tag:'Kap. 11',eb:'Einführung in die VWL · Kapitel 11',h1:'Das <span class="s">Monopol</span>',form:()=>renderForm11()},
-          k17:{LV:LV17,tag:'Kap. 17',eb:'Einführung in die VWL · Kapitel 17 Teil 1 und 2',h1:'Handelsvorteile und <span class="s">Außenhandel</span>',form:()=>renderForm17()}};
+          k17:{LV:LV17,tag:'Kap. 17',eb:'Einführung in die VWL · Kapitel 17 Teil 1 und 2',h1:'Handelsvorteile und <span class="s">Außenhandel</span>',form:()=>renderForm17()},
+          k20:{LV:LV20,tag:'Kap. 20 · 21',eb:'Einführung in die VWL · Kapitel 20 und 21 · Makroökonomik',h1:'BIP und <span class="s">Wachstum</span>',form:()=>renderForm20()}};
 // ================= Überreiter Kopfrechnen / Taschenrechner für alle Kapitel =================
 function hardNum(x){ if(!isFinite(x)) return false; const a=Math.abs(x);
   if(Number.isInteger(x)) return a<=100?false:(a<1000?(a%10!==0&&a%25!==0):a%100!==0);
@@ -2943,6 +3245,7 @@ if(!ST.k17v2){ delete ST.k17; delete ST.k17Seeds; ST.k17v2=1; }
   if(ST.k17&&ST.k17.res){ const r=[]; Object.keys(M).forEach(o=>{ if(ST.k17.res[o]) r[M[o]]=ST.k17.res[o]; }); ST.k17.res=r; if(ST.k17.cur) ST.k17.cur={l:M[ST.k17.cur.l]??0,i:ST.k17.cur.i}; }
   if(ST.k17Seeds){ const n={}; Object.keys(M).forEach(o=>{ if(ST.k17Seeds[o]!=null) n[M[o]]=ST.k17Seeds[o]; }); ST.k17Seeds=n; } })();
 initK17();
+initK20();
 function loadCh(k){
   chKey=CH[k]?k:'k3'; LV=CH[chKey].LV; const st=ST[chKey]||{};
   RES=LV.map((l,i)=>l.T.map((_,j)=>(st.res&&st.res[i]&&st.res[i][j]!==undefined)?st.res[i][j]:null));
@@ -3278,6 +3581,56 @@ const SI={
    st:['Autarkie: Q<sub>D</sub> = Q<sub>S</sub>','Mengen beim Weltmarktpreis','Renten als Dreiecke','Mit Zoll: Preis P<sub>W</sub> + Zoll, Import, Einnahmen, NWL']}
  }
 };
+// Einstiege Kapitel 20 und 21
+Object.assign(INTRO,{
+ 'k20|V1':{h:'Das Bruttoinlandsprodukt',
+  p:'Mit Kapitel 20 beginnt die Makroökonomik: Sie betrachtet die Volkswirtschaft als Ganzes. Ihr wichtigstes Maß ist das BIP, der Marktwert aller Endprodukte, die in einem Jahr im Inland hergestellt werden. Weil jeder ausgegebene Euro zugleich Einnahme und Einkommen ist, lässt es sich auf drei Wegen berechnen: Entstehung, Verwendung und Verteilung. Für das Wachstum zählt das reale BIP (konstante Preise); der BIP-Deflator misst, wie viel vom Anstieg des nominalen BIP nur Preissteigerung ist.',
+  fig:['k20',2,1], cap:'Hotdogs und Hamburger: nominales BIP (laufende Preise) und reales BIP in Preisen des Vorjahres.',
+  li:[['BIP','Marktwert aller Endprodukte eines Jahres im Inland; Stromgröße (€/Jahr)'],['Wertschöpfung','Produktionswert − Vorleistungen; Summe = BIP (Entstehung)'],['Verwendung','Y = C + I + G + NX mit NX = EX − IM'],['Nominal / real','laufende Preise / Preise des Vorjahres'],['BIP-Deflator',`${FR('nominales BIP','reales BIP')} · 100; Inflation = Deflator − 100`],['Verkettung','Deflatoren multiplizieren, um ein Basisjahr zu vergleichen']],
+  kl:'Typisch in der Klausur: eine Tabelle mit nominalem und realem BIP, Deflator und Inflation ergänzen (alte Klausur, 5 Punkte) und erklären, worin sich nominales und reales BIP unterscheiden. Dazu Single-Choice-Fragen: Was erhöht das BIP?'},
+ 'k20|V2':{h:'Produktion und Wachstum',
+  p:'Kapitel 21 fragt, warum manche Länder reich sind und wovon Wachstum abhängt. Der Lebensstandard (reales BIP pro Kopf) wird langfristig von der Arbeitsproduktivität bestimmt, und die hängt an Realkapital, Humankapital, natürlichen Ressourcen und technischem Wissen je Arbeitskraft. Bei konstanten Skalenerträgen lässt sich die Produktion pro Kopf als y = A · k<sup>β</sup> schreiben. Weil die Grenzerträge des Kapitals abnehmen, können kapitalarme Länder aufholen (Catch-up). Zum Schluss: Wie gut misst das BIP Wohlstand, und ist dauerhaftes Wachstum möglich?',
+  fig:['k20',7,1], cap:'y = k<sup>0,5</sup>: Bei wenig Kapital bringt eine zusätzliche Einheit viel mehr als bei viel Kapital.',
+  li:[['Produktionsfunktion','Y = A · F(L, K, H, N)'],['Konstante Skalenerträge','alle Inputs ×x ⇒ Output ×x; Cobb-Douglas mit α + β = 1'],['Intensive Form',`y = ${FR('Y','L')} = A · k<sup>β</sup>`],['Abnehmende Grenzerträge','∂²y/∂k² < 0 (konkav) ⇒ Catch-up-Effekt'],['Wohlstandsmaß','BIP pro Kopf; Probleme: ohne Marktpreis, nicht erfasst, Naturkapital, Freizeit, Verteilung'],['Wachstumsgrenzen','exponentielles Wachstum, relative vs. absolute Entkopplung, Rebound']],
+  kl:'Typisch in der Klausur: Skalenerträge einer Funktion bestimmen, die intensive Form bilden, Grenzerträge ableiten und den Catch-up-Effekt erklären. Dazu Single-Choice-Fragen zu Produktionsfaktoren, Wohlstandsmessung und Wachstumsdebatte.'}
+});
+SI.k20={
+ 'V1 · BIP-Grundlagen':{p:'Das BIP ist das wichtigste Maß für die Wirtschaftsleistung eines Landes. Gezählt wird nur, was in der Periode neu für den Endverbrauch produziert wurde, bewertet mit Marktpreisen, damit verschiedene Güter addierbar sind.',fig:1,
+  li:[['Definition','Marktwert aller Waren und Dienstleistungen, die in einem Jahr im Inland für den Endverbrauch produziert werden'],['Stromgröße','Geldeinheit pro Zeiteinheit (€/Jahr)'],['Nicht im BIP','gebrauchte Güter, Zwischenprodukte (einzeln), Subsistenzwirtschaft'],['Kreislauf','Ausgaben = Einnahmen = Einkommen']],
+  tip:'Importe erhöhen das BIP nie: Sie stecken in C, I oder G, werden aber über NX wieder abgezogen.'},
+ 'V1 · Berechnungsmethoden':{p:'Drei Wege, ein Ergebnis. Entstehung: Was wurde an Wert geschaffen? Verwendung: Wofür wurde ausgegeben? Verteilung: Wer hat welches Einkommen erhalten?',fig:1,
+  li:[['Entstehung','Σ Wertschöpfung (+ Gütersteuern − Subventionen)'],['Wertschöpfung','Produktionswert − Vorleistungen'],['Verwendung','Y = C + I + G + NX'],['Verteilung','Löhne, Gewinne, Kapitaleinkommen, Steuern']],
+  bsp:'Deutschland 2024 (Mrd. €): Konsum 3.233,1 (privat 2.271,8, Staat 961,3) + Investitionen 906,2 + Außenbeitrag 166,0 (Exporte 1.812,5 − Importe 1.646,5) = BIP 4.305,3.'},
+ 'V1 · Nominal & real':{p:'Steigt das nominale BIP, können mehr Güter produziert worden sein oder die Preise gestiegen sein. Das reale BIP rechnet die Preise heraus: Mengen dieses Jahres mal Preise des Vorjahres.',fig:1,
+  li:[['Nominal','laufende Marktpreise'],['Real','Vorjahrespreise · aktuelle Mengen'],['Wachstum','Änderungsrate des realen BIP']],
+  bsp:'Hotdogs/Hamburger 2015: nominal 2 · 150 + 3 · 100 = 600 €, real (Preise 2014) 1 · 150 + 2 · 100 = 350 €. 2016: nominal 1.200 €, real (Preise 2015) 850 €.'},
+ 'V1 · Deflator & Inflation':{p:'Der BIP-Deflator zerlegt das nominale BIP in Menge und Preis. Über mehrere Jahre werden die Deflatoren multipliziert, nicht addiert.',fig:1,
+  li:[['BIP-Deflator',`${FR('nominales BIP','reales BIP')} · 100`],['Inflation','Deflator − 100 (in %)'],['Verkettet',`${FR('BD₁','100')} · ${FR('BD₂','100')} · 100`],['Real in Basisjahr-Preisen',`${FR('nominal','verketteter Deflator')} · 100`]],
+  bsp:'600/350 · 100 ≈ 171 (Inflation 71 %), 1.200/850 · 100 ≈ 141 (41 %). Verkettet: 1,71 · 1,41 · 100 ≈ 241 ⇒ Preise +141 % seit 2014. Real 2016 in Preisen 2014: 1.200/241 · 100 ≈ 500.'},
+ 'V1 · Klausur':{p:'Die alte Klausuraufgabe: Eine Tabelle mit nominalem BIP, realem BIP in Vorjahrespreisen, Deflator und Inflation hat Lücken. So gehst du vor:',
+  st:['Je Spalte schauen, welche drei Werte gegeben sind','Nominal fehlt: real · Deflator / 100','Real fehlt: nominal / Deflator · 100','Deflator fehlt: nominal / real · 100','Inflation fehlt: Deflator − 100','Am Ende auf eine Nachkommastelle runden'],
+  bsp:'2013: 124,9 · 0,998 = 124,7. 2015: 135,2 / 1,024 = 132,0. 2016: 137,0 / 132,4 · 100 = 103,5.'},
+ 'V1 · Rechnen':{p:'Dieselben Formeln mit krummen Zahlen und echten Daten. Erst am Ende runden.',
+  st:['Verwendung: Y = C + I + G + (EX − IM)','Deflator = nominal / real · 100','Inflation = Deflator − 100','Verkettung: Deflatoren/100 multiplizieren']},
+ 'V2 · Produktionsfaktoren':{p:'Wie viel ein Land pro Kopf produziert, hängt an der Produktivität. Die Produktionsfunktion verbindet Inputs und Output.',fig:1,
+  li:[['Y = A · F(L, K, H, N)','Wissen, Arbeit, Realkapital, Humankapital, Ressourcen'],['Realkapital K','wächst durch Investition, sinkt durch Abschreibung'],['Humankapital H','wächst durch Bildung; geht verloren durch Vergessen, Ruhestand, Tod'],['Wissen A','nicht rivalisierend, unsicher, nur begrenzt privatisierbar ⇒ positive Externalität'],['Wachstumspolitik','F&E, Bildung, Sparen und Investieren, Institutionen, Freihandel, Gesundheit']]},
+ 'V2 · Skalenerträge':{p:'Konstante Skalenerträge heißt: Alle Inputs verdoppeln, Output verdoppelt sich. Dann lässt sich die Produktion pro Kopf schreiben, und sie hängt nur noch von der Kapitalintensität k = K/L ab.',fig:1,
+  li:[['Konstant','A · F(xL, xK) = x · Y'],['Cobb-Douglas','Y = A · L<sup>α</sup>K<sup>β</sup>; α + β = 1 konstant, > 1 steigend, < 1 fallend'],['Intensive Form',`y = A · k<sup>β</sup> mit k = ${FR('K','L')}`]],
+  bsp:'Y = 10 · L<sup>0,5</sup>K<sup>0,5</sup>, L = 25, K = 100: Y = 10 · 5 · 10 = 500, y = 20, k = 4, Kontrolle 10 · √4 = 20.'},
+ 'V2 · Grenzertrag & Catch-up':{p:'Die Pro-Kopf-Produktion ist konkav: Jede zusätzliche Einheit Kapital bringt weniger als die vorige. Darum profitieren kapitalarme Länder stärker und können aufholen.',fig:1,
+  li:[['Grenzertrag','∂y/∂k = β · k<sup>β − 1</sup> > 0'],['Abnehmend','∂²y/∂k² = (β − 1) · β · k<sup>β − 2</sup> < 0'],['Catch-up','arme Länder wachsen bei gleicher Struktur schneller (bedingte Konvergenz)'],['Sparen','erhöht das Wachstum nur vorübergehend']],
+  bsp:'y = k<sup>0,5</sup>: k von 4 auf 9 ⇒ y von 2 auf 3. k von 100 auf 121 ⇒ y von 10 auf 11. Grenzertrag bei k = 4: 0,25, bei k = 100: 0,05.',
+  tip:'Dauerhaftes Wachstum kommt laut Vorlesung vor allem aus Humankapital und technischem Fortschritt (A steigt).'},
+ 'V2 · BIP & Wohlstand':{p:'Das BIP pro Kopf ist ein guter, aber kein perfekter Wohlstandsmaßstab. Es zeigt Konsummöglichkeiten, lässt aber einiges aus.',
+  li:[['1 Ohne Marktpreis','Staatsleistungen nach Kosten bewertet'],['2 Erfassungsgrenzen','Schwarzarbeit geschätzt, Subsistenz fehlt'],['3 Nachhaltigkeit','Abbau von Naturkapital wird nicht abgezogen'],['4 Freizeit','nur monetäre Aspekte'],['5 Verteilung','bleibt ausgeblendet'],['Alternativen','HDI (Lebenserwartung, Bildung, Lebensstandard), W3 (Wohlstand, Soziales, Ökologie)']]},
+ 'V2 · Wachstum & Grenzen':{p:'Prozentuales Wachstum ist exponentiell. Ein ebenso wachsender Ressourcenverbrauch wäre auf Dauer nicht möglich, entscheidend ist also die Entkopplung.',fig:1,
+  li:[['Exponentiell','2 %: 35 Jahre ≈ 2-fach, 100 Jahre ≈ 7-fach'],['Relativ entkoppelt','Ressourcen wachsen langsamer als das BIP'],['Absolut entkoppelt','Ressourcen sinken'],['Rebound','Effizienzgewinne durch Mehrnachfrage teilweise aufgehoben'],['Perspektiven','Green Growth, Postwachstum, Degrowth']],
+  tip:'Faustregel: Verdopplungszeit ≈ 70 / Wachstumsrate in %.'},
+ 'V2 · Rechnen':{p:'Cobb-Douglas mit Dezimalexponenten und Wachstumsfaktoren mit dem Taschenrechner.',
+  st:['k = K / L berechnen','y = A · k<sup>β</sup>','Y = y · L','Wachstumsfaktor (1 + g)<sup>t</sup>']},
+ 'V1 + V2 · Klausur':{p:'Beide Teile gemischt. So gehst du vor:',
+  st:['Teil 1: Wertschöpfung, Verwendung, nominal/real, Deflator und Inflation','Teil 2: Skalenerträge über die Exponentensumme','Intensive Form und Grenzertrag ableiten','Verdopplungszeit mit 70 / g']}
+};
 let introSel=null;
 function introKey(L){ const t=lvTeil(L); if(INTRO[chKey+'|'+t]) return chKey+'|'+t; if(INTRO[chKey+'|V1']) return chKey+'|V1'; return INTRO[chKey+'|']?chKey+'|':null; }
 function introFig(f){ const L=CH[f[0]].LV[f[1]]; const fn=(L.T.find(t=>t.fig)||{}).fig||L.fig; return fn(f[2]); }
@@ -3372,7 +3725,7 @@ function renderTask(){
   if(KSAVED) h+=`<p class="hint">Diese Aufgabe ist abgegeben. Die Auswertung kommt nach der letzten Aufgabe.</p>`;
   h+=`<div class="actions"><button class="btn" id="chk" ${KREV||KSAVED?'disabled':''}>${KM?'Speichern und weiter':'Prüfen'}</button><button class="btn ghost" id="prev" ${cur.i===0&&cur.l===0?'disabled':''}>Zurück</button><button class="btn ghost" id="next">${cur.i===L.T.length-1?(cur.l===LV.length-1?'Von vorn':'Nächste Stufe'):'Weiter'}</button>${L.gen?'<button class="btn ghost" id="newn">Neue Zahlen</button>':''}</div><div id="fb"></div>`;
   panel.innerHTML=h;
-  const nb=document.getElementById('newn'); if(nb) nb.onclick=()=>(pktClear(cur.l),chKey==='k11'?newNumbers11(cur.l):chKey==='k17'?newNumbers17(cur.l):newNumbersV(cur.l));
+  const nb=document.getElementById('newn'); if(nb) nb.onclick=()=>(pktClear(cur.l),chKey==='k11'?newNumbers11(cur.l):chKey==='k17'?newNumbers17(cur.l):chKey==='k20'?newNumbers20(cur.l):newNumbersV(cur.l));
   const fig=t.fig||L.fig; if(t.t!=='point'&&t.t!=='shape'&&t.t!=='pick'&&t.t!=='area') drawScene(fig(0));
 
   // MC
@@ -3469,6 +3822,7 @@ function renderLab(){
   if(chKey==='kv') return renderLabV();
   if(chKey==='k11') return renderLab11();
   if(chKey==='k17') return renderLab17();
+  if(chKey==='k20') return renderLab20();
   animId++; dragCb=null; levelsEl.hidden=true; minibox.hidden=true;
   let h=`<div class="lab"><div class="seg" style="margin-bottom:14px"><button id="mA" class="${lab.m==='A'?'on':''}">Nachfrage &amp; Ausgaben</button><button id="mB" class="${lab.m==='B'?'on':''}">Schocks &amp; Elastizität</button></div>`;
   if(lab.m==='A'){
@@ -3551,9 +3905,9 @@ function labB(){
 }
 
 // ================= Testmodus (Probeklausur über alle Kapitel) =================
-const CHN={k3:'Elastizität (Kap. 3.2)',k5:'Unternehmen im Wettbewerb (Kap. 5)',k7:'Preiskontrollen und Steuern (Kap. 7)',k8:'Öffentliche Güter und Externalitäten (Kap. 8 und 9)',kv:'Vermeidungstraining (Kap. 9+)',k11:'Monopol (Kap. 11)',k17:'Handelsvorteile und Außenhandel (Kap. 17)'};
+const CHN={k3:'Elastizität (Kap. 3.2)',k5:'Unternehmen im Wettbewerb (Kap. 5)',k7:'Preiskontrollen und Steuern (Kap. 7)',k8:'Öffentliche Güter und Externalitäten (Kap. 8 und 9)',kv:'Vermeidungstraining (Kap. 9+)',k11:'Monopol (Kap. 11)',k17:'Handelsvorteile und Außenhandel (Kap. 17)',k20:'BIP und Wachstum (Kap. 20 und 21)'};
 const XKEY='vwltest-v1';
-let XS=null; try{XS=JSON.parse(localStorage.getItem(XKEY)||'null');}catch(e){} if(!XS) XS={ch:Object.keys(CHN),art:'mix',n:20,min:0,hist:[]}; if(!XS.vl) XS.vl='alle';
+let XS=null; try{XS=JSON.parse(localStorage.getItem(XKEY)||'null');}catch(e){} if(!XS) XS={ch:Object.keys(CHN),art:'mix',n:20,min:0,hist:[]}; if(!XS.vl) XS.vl='alle'; if(!XS.k20){ XS.k20=1; if(Array.isArray(XS.ch)&&!XS.ch.includes('k20')) XS.ch.push('k20'); }
 const xsave=()=>{try{localStorage.setItem(XKEY,JSON.stringify(XS));}catch(e){}};
 let EX=null, exTimer=null;
 function examPool(){
