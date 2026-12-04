@@ -21,10 +21,10 @@
   --dem:#6f9bff; --sup:#ff8466; --el:#b590ff; --un:#3fd0bf; --rev:#f2bd4a; --rev-soft:#f2bd4a2b;
   --ok:#4cc27f; --ok-soft:#4cc27f1f; --bad:#ff6b6b; --bad-soft:#ff6b6b1f; --gain-soft:#4cc27f33; --loss-soft:#ff6b6b30; --ps-soft:#6f9bff33; color-scheme:dark}
 *{box-sizing:border-box}
-:root{--chap:var(--el)} :root[data-ch="k5"]{--chap:var(--sup)} :root[data-ch="k7"]{--chap:var(--un)} :root[data-ch="k8"]{--chap:var(--dem)} :root[data-ch="kv"]{--chap:var(--ok)} :root[data-ch="k11"]{--chap:var(--rev)} :root[data-ch="k20"]{--chap:var(--ok)} :root[data-ch="k17"]{--chap:var(--bad)}
+:root{--chap:var(--el)} :root[data-ch="k5"]{--chap:var(--sup)} :root[data-ch="k7"]{--chap:var(--un)} :root[data-ch="k8"]{--chap:var(--dem)} :root[data-ch="kv"]{--chap:var(--ok)} :root[data-ch="k11"]{--chap:var(--rev)} :root[data-ch="k20"]{--chap:var(--ok)} :root[data-ch="k16"]{--chap:var(--bad)} :root[data-ch="k17"]{--chap:var(--bad)}
 .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
 .chapters button{--c:var(--el);font:inherit;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);cursor:pointer;min-width:0}
-.chapters button[data-ch="k5"]{--c:var(--sup)} .chapters button[data-ch="k7"]{--c:var(--un)} .chapters button[data-ch="k8"]{--c:var(--dem)} .chapters button[data-ch="kv"]{--c:var(--ok)} .chapters button[data-ch="k20"]{--c:var(--ok)} .chapters button[data-ch="k11"]{--c:var(--rev)} .chapters button[data-ch="k17"]{--c:var(--bad)}
+.chapters button[data-ch="k5"]{--c:var(--sup)} .chapters button[data-ch="k7"]{--c:var(--un)} .chapters button[data-ch="k8"]{--c:var(--dem)} .chapters button[data-ch="kv"]{--c:var(--ok)} .chapters button[data-ch="k20"]{--c:var(--ok)} .chapters button[data-ch="k16"]{--c:var(--bad)} .chapters button[data-ch="k11"]{--c:var(--rev)} .chapters button[data-ch="k17"]{--c:var(--bad)}
 .chapters .cn{flex:0 0 auto;font-family:var(--display);font-weight:800;font-size:18px;min-width:44px;height:44px;padding:0 6px;border-radius:10px;display:grid;place-items:center;border:2px solid var(--c);color:var(--c)}
 .chapters b{display:block;font-size:14.5px;line-height:1.25}
 .chapters small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
@@ -209,6 +209,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--rev);outline-of
     <button data-ch="k8"><span class="cn">8·9</span><span><b>Öffent&shy;liche Güter und Exter&shy;nali&shy;täten</b><small>Kapitel 8 und 9</small></span></button>
     <button data-ch="kv"><span class="cn">9+</span><span><b>Vermei&shy;dungs&shy;training</b><small>Kapitel 9 · Vertiefung</small></span></button>
     <button data-ch="k11"><span class="cn">11</span><span><b>Monopol</b><small>Kapitel 11</small></span></button>
+    <button data-ch="k16"><span class="cn">16</span><span><b>Ungleich&shy;heit und Armut</b><small>Kapitel 16</small></span></button>
     <button data-ch="k17"><span class="cn">17</span><span><b>Handel &amp; Außen&shy;handel</b><small>Kapitel 17 · V1 + V2</small></span></button>
     <button data-ch="k20"><span class="cn">20·21</span><span><b>BIP und Wachs&shy;tum</b><small>Kapitel 20 und 21 · V1 + V2</small></span></button>
   </nav>
@@ -3177,6 +3178,116 @@ function renderForm20(){
    <div class="fgroup"><h3><span>3</span>Rezept für die Klausurtabelle (V1)</h3><ol class="recipe"><li>Je Lücke die Formel wählen, in der nur sie unbekannt ist.</li><li>Nominal fehlt: real · Deflator / 100.</li><li>Real fehlt: nominal / Deflator · 100.</li><li>Deflator fehlt: nominal / real · 100 (oder Inflation + 100).</li><li>Inflation fehlt: Deflator − 100.</li><li>Erst am Ende auf eine Nachkommastelle runden.</li></ol></div></div>`;
 }
 
+// ================= Kapitel 16: Einkommensungleichheit und Armut =================
+function lorenz16(sh){ const n=sh.length, w=100/n, c=[0]; sh.forEach(x=>c.push(c[c.length-1]+x)); const pts=c.map((y,i)=>[i*w,y]); let B=0; for(let i=1;i<=n;i++) B+=w*(c[i-1]+c[i])/2; return {pts,c,w,B,G:(5000-B)/5000}; }
+function lorScene(sh,o={}){ const L=lorenz16(sh), f=x=>{ for(let i=1;i<L.pts.length;i++){ const a=L.pts[i-1],b=L.pts[i]; if(x<=b[0]+1e-9) return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); } return 100; };
+  const S={Qmax:100,Pmax:100,x:'kumulierter Anteil der Bevölkerung (%)',y:'kumulierter Anteil des Einkommens (%)',
+    curves:[{type:'fq',f:x=>x,col:'var(--muted)',label:'Gleichverteilung',lq:30,w:2},{type:'fq',f,col:'var(--dem)',label:'Lorenzkurve',lq:88}],
+    polys:o.areas===false?[]:[{pts:[[0,0],[100,100]].concat(L.pts.slice().reverse().slice(1,-1)),kind:'nwl',label:'A'},{pts:[[0,0]].concat(L.pts.slice(1),[[100,0]]),kind:'ps',label:'B'}],
+    points:L.pts.slice(1,-1).map(p=>({Q:p[0],P:p[1],small:true,col:'var(--dem)',label:fmt(p[1])+' %',below:1})),
+    legend:[['','var(--muted)','45-Grad-Linie'],['','var(--dem)','Lorenzkurve'],['box','var(--loss-soft);outline:1px solid var(--bad)','Fläche A'],['box','var(--ps-soft);outline:1px solid var(--dem)','Fläche B']]};
+  return S; }
+const G16={ ter:()=>lorScene([10,20,70]), q4:()=>lorScene([10,20,30,40]), gl:()=>lorScene([25,25,25,25],{areas:false}), hi:()=>lorScene([5,10,15,25,45]),
+  arm:()=>bars20({Pmax:2400,y:'€ je Monat',items:[['mittleres NÄE',2000,'ps'],['Armutsgrenze 60 %',1200,'nwl'],['Haushalt X',1100,'tax']],legend:[['box','var(--ps-soft);outline:1px solid var(--dem)','mittleres Nettoäquivalenzeinkommen'],['box','var(--loss-soft);outline:1px solid var(--bad)','Armutsgrenze']]}) };
+const T16={
+ gini:R=>{ const n=pickV(R,[2,4,5]); let sh;
+   for(let k=0;k<200;k++){ const raw=[...Array(n)].map(()=>1+Math.floor(R()*8)); const s=raw.reduce((a,b)=>a+b,0); sh=raw.map(x=>Math.round(x/s*20)*5).sort((a,b)=>a-b); const d=100-sh.reduce((a,b)=>a+b,0); sh[n-1]+=d; if(sh[0]>0&&sh.every((x,i)=>i===0||x>=sh[i-1])&&new Set(sh).size>1) break; }
+   const L=lorenz16(sh), gr={2:'Hälften',4:'Quartile',5:'Quintile'}[n];
+   return {t:'calc',m:'k',text:`Eine Bevölkerung ist in ${n} gleich große Gruppen (${gr}) eingeteilt. Einkommensanteile von unten nach oben: ${sh.map(x=>x+' %').join(', ')}.`,
+     formula:['Fläche A + B = (100 · 100)/(2) = 5.000','Trapez = (h₁ + h₂)/(2) · b','Gini = (5.000 − B)/(5.000)'],
+     fields:[['Kumulierter Einkommensanteil nach der ersten Gruppe (%)',L.c[1]],['Fläche B unter der Lorenzkurve',L.B,0.6],['Gini-Koeffizient',L.G,0.006]],
+     ex:`Kumuliert: ${L.c.slice(1).join(' → ')}. Breite je Gruppe ${fmt(L.w)}. B = ${L.c.slice(1).map((c,i)=>`${fmt(L.w)} · (${L.c[i]} + ${c})/2`).join(' + ')} = ${fmt(L.B)}. Gini = (5.000 − ${fmt(L.B)})/5.000 = ${fmt(L.G,3)}.`,fig:()=>lorScene(sh)}; },
+ arm:R=>{ const m=pickV(R,[1500,1800,2000,2200,2500]), N=pickV(R,[200,400,500,1000]), q=pickV(R,[10,12,15,16,20]);
+   return {t:'calc',m:'k',text:`Das mittlere Nettoäquivalenzeinkommen beträgt ${fmt(m)} € im Monat. Von ${N} befragten Personen liegen ${N*q/100} unter der Armutsgrenze.`,formula:['Armutsgrenze = 60 % des mittleren Nettoäquivalenzeinkommens','Armutsrisikoquote = (Personen unter der Grenze)/(alle Personen) · 100'],
+     fields:[['Armutsgrenze (€)',0.6*m],['Armutsrisikoquote (%)',q]],ex:`0,6 · ${fmt(m)} = ${fmt(0.6*m)} €. ${N*q/100}/${N} · 100 = ${q} %. Zum Vergleich: Deutschland ca. 16 %, EU 17 %.`,fig:G16.arm}; },
+ giniT:R=>{ const n=3; let a=Math.round(5+R()*15), b=Math.round(15+R()*15); const sh=[a,b,100-a-b].sort((x,y)=>x-y); const w=33, c=[0,sh[0],sh[0]+sh[1],100]; let B=0; for(let i=1;i<=3;i++) B+=w*(c[i-1]+c[i])/2; const G=(5000-B)/5000;
+   return {t:'calc',m:'t',text:`Wie im Beispiel der Vorlesung: Terzile mit je 33 % der Bevölkerung (Breite 33). Einkommensanteile: ${sh.join(' %, ')} %. Drei Nachkommastellen beim Gini.`,formula:['Trapez = (h₁ + h₂)/(2) · 33','Gini = (5.000 − B)/(5.000)'],
+     fields:[['B₂ (zweites Trapez)',w*(c[1]+c[2])/2,0.6],['Fläche B gesamt',B,0.6],['Gini-Koeffizient',G,0.0015]],ex:`B₁ = (0 + ${c[1]})/2 · 33 = ${fmt(w*c[1]/2)}, B₂ = (${c[1]} + ${c[2]})/2 · 33 = ${fmt(w*(c[1]+c[2])/2)}, B₃ = (${c[2]} + 100)/2 · 33 = ${fmt(w*(c[2]+100)/2)}. B = ${fmt(B)}. Gini = (5.000 − ${fmt(B)})/5.000 = ${fmt(G,3)}. (Wie auf der Folie: Breite 33 statt 33,3.)`,fig:()=>lorScene([sh[0],sh[1],sh[2]])}; },
+ armT:R=>{ const m=Math.round(1500+R()*1200), N=Math.round(300+R()*900), k=Math.round(N*(0.1+R()*0.1));
+   return {t:'calc',m:'t',text:`Mittleres Nettoäquivalenzeinkommen ${fmt(m)} € im Monat. ${k} von ${N} Personen haben weniger als 60 % davon. Zwei Nachkommastellen.`,formula:['Armutsgrenze = 0,6 · mittleres NÄE','Quote = (k)/(N) · 100'],
+     fields:[['Armutsgrenze (€)',0.6*m,0.011],['Armutsrisikoquote (%)',Math.round(k/N*10000)/100,0.011]],ex:`0,6 · ${fmt(m)} = ${fmt(0.6*m)} €. ${k}/${N} · 100 = ${fmt(k/N*100)} %.`,fig:G16.arm}; }
+};
+const gen16=(keys,n)=>seed=>{ const R=rngV(seed); let o=[]; while(o.length<(n||keys.length)) o=o.concat(shufV(R,keys)); return o.slice(0,n||keys.length).map(k=>T16[k](R)); };
+const LV16=[
+{n:'Lorenzkurve & Gini',grp:'k',d:'Lorenzkurve aus kumulierten Anteilen, Gini-Koeffizient über die Trapezformel, Eigenschaften.',fig:G16.q4,gen:gen16(['gini','gini','gini']),T:[
+ mc20('Was zeigt die Lorenzkurve?','Kumulierten Anteil der Bevölkerung gegen kumulierten Anteil am Einkommen.',['Durchschnittseinkommen jeder Gruppe gegen ihren Anteil an der Bevölkerung.','Einkommen eines Haushalts im Zeitverlauf über seinen Lebenszyklus.','Anteil der Armen gegen den Anteil der Reichen in jedem Land.'],
+  'Waagerecht: die ärmsten x % der Bevölkerung, senkrecht: welchen Anteil am Gesamteinkommen sie zusammen haben. Bei Gleichverteilung ist das die 45-Grad-Linie.',G16.q4),
+ {t:'calc',m:'k',text:'Quartile mit Einkommensanteilen von unten nach oben: 10 %, 20 %, 30 %, 40 %. (Kopfrechnen)',formula:['Trapez = (h₁ + h₂)/(2) · 25','Gini = (5.000 − B)/(5.000)'],
+  fields:[['Kumulierter Anteil der unteren Hälfte (%)',30],['Fläche B',3750],['Gini-Koeffizient',0.25,0.006]],ex:'Kumuliert: 10, 30, 60, 100. B = 25 · (0 + 10)/2 + 25 · (10 + 30)/2 + 25 · (30 + 60)/2 + 25 · (60 + 100)/2 = 125 + 500 + 1.125 + 2.000 = 3.750. Gini = (5.000 − 3.750)/5.000 = 0,25.',fig:G16.q4},
+ {t:'calc',m:'k',text:'Beispiel der Vorlesung: Terzile mit 10 %, 20 % und 70 % des Einkommens. Die Folie rechnet mit Breite 33.',formula:['Trapez = (h₁ + h₂)/(2) · b'],
+  fields:[['B₁',165],['B₂',660],['B₃',2145],['Gini (zwei Nachkommastellen)',0.41,0.006]],ex:'Kumuliert 10, 30, 100. B₁ = (0 + 10)/2 · 33 = 165, B₂ = (10 + 30)/2 · 33 = 660, B₃ = (30 + 100)/2 · 33 = 2.145. Gini = (5.000 − 2.970)/5.000 = 0,406 ≈ 0,41.',fig:G16.ter},
+ mc20('Review-Frage: Welche Aussage über den Gini-Koeffizienten ist richtig?','Unterschiedliche Verteilungen können denselben Gini-Koeffizienten haben.',['Mit dem Gini-Koeffizienten kann man Länder nicht miteinander vergleichen.','Der Gini-Koeffizient kann zwischen 0 und unendlich liegen.','Hat ein Haushalt das ganze Einkommen, ist die Fläche A gleich null.'],
+  'Der Gini liegt zwischen 0 (Gleichverteilung) und 1 (einer hat alles). Gerade bei maximaler Ungleichheit ist Fläche A am größten, nicht null. Weil nur Flächen verglichen werden, können sich verschieden geformte Lorenzkurven denselben Wert teilen.',G16.q4),
+ mc20('Was gilt bei vollkommener Gleichverteilung?','Lorenzkurve = 45-Grad-Linie, Fläche A = 0, Gini = 0.',['Lorenzkurve = waagerechte Achse, Fläche B = 0, Gini = 1.','Lorenzkurve = 45-Grad-Linie, Fläche B = 0, Gini = 1.','Lorenzkurve = senkrechte Achse, Fläche A = 0, Gini = 0,5.'],'Jedes Fünftel der Bevölkerung hat ein Fünftel des Einkommens. Es gibt keine Fläche zwischen Diagonale und Lorenzkurve.',G16.gl),
+ mc20('Die Lorenzkurve eines Landes liegt weiter von der 45-Grad-Linie entfernt als die eines anderen. Was folgt?','Das Land hat die ungleichere Verteilung und einen höheren Gini.',['Das Land hat die gleichere Verteilung und einen niedrigeren Gini.','Das Land hat ein höheres Durchschnittseinkommen pro Kopf.','Das Land hat eine niedrigere Armutsrisikoquote.'],'Mehr Fläche A heißt mehr Ungleichheit. Über die Höhe der Einkommen sagt die Lorenzkurve nichts.',G16.hi)
+]},
+{n:'Armut',grp:'k',d:'Absolute Armut (1,90 $ am Tag), relative Armut (60 % des mittleren Nettoäquivalenzeinkommens), Armutsrisikoquote und Messprobleme.',fig:G16.arm,gen:gen16(['arm','arm']),T:[
+ {t:'calc',m:'k',text:'Das mittlere Nettoäquivalenzeinkommen beträgt 2.000 € im Monat. Von 500 Personen liegen 80 unter der Armutsgrenze.',formula:['Armutsgrenze = 60 % des mittleren Nettoäquivalenzeinkommens','Quote = (arme Personen)/(alle) · 100'],
+  fields:[['Armutsgrenze (€)',1200],['Armutsrisikoquote (%)',16]],ex:'0,6 · 2.000 = 1.200 €. 80/500 · 100 = 16 % – etwa der Wert für Deutschland (EU: 17 %).',fig:G16.arm},
+ {t:'sort',text:'Absolute oder relative Armut?',cats:['absolute Armut','relative Armut'],items:[['Weniger als 1,90 $ pro Tag zum Leben',0],['Weniger als 60 % des mittleren Nettoäquivalenzeinkommens',1],['Betraf 2017 rund 689 Mio. Menschen (9,2 %)',0],['In Deutschland rund 16 % der Bevölkerung',1],['In entwickelten Ländern praktisch irrelevant',0],['Eher eine Frage der Verteilung als der Einkommenshöhe',1]],
+  ex:'Absolute Armut misst eine feste Grenze für das Existenzminimum, relative Armut den Abstand zum mittleren Einkommen im eigenen Land.'},
+ mc20('Was ist das Nettoäquivalenzeinkommen?','Ein bedarfsgewichtetes Pro-Kopf-Einkommen, das jeder Person im Haushalt zugewiesen wird.',['Das Bruttoeinkommen eines Haushalts vor Steuern und Sozialabgaben.','Das Haushaltseinkommen geteilt durch die Zahl der Erwerbstätigen.','Das Einkommen, das ein Haushalt im ganzen Lebenszyklus erzielt.'],'Bedarfsgewichtet heißt: Ein Haushalt mit vier Personen braucht nicht viermal so viel wie ein Single, weil zum Beispiel Wohnung und Küche geteilt werden.',G16.arm),
+ mc20('Reiche Menschen wandern aus, sonst ändert sich nichts. Was passiert mit der relativen Armut?','Sie sinkt, weil das mittlere Einkommen und damit die Armutsgrenze sinkt.',['Sie steigt, weil die Gesellschaft insgesamt ärmer geworden ist.','Sie bleibt gleich, weil sich kein Einkommen der Armen verändert hat.','Sie steigt, weil die Armutsgrenze mit dem Einkommen steigt.'],'Das Beispiel der Vorlesung zeigt das Messproblem: Niemand ist reicher geworden, trotzdem gelten weniger Menschen als arm.',G16.arm),
+ mc20('Warum ist das jährliche Einkommen ein unvollständiges Maß für Ungleichheit?','Einkommen ändert sich über den Lebenszyklus und schwankt vorübergehend.',['Einkommen wird in den meisten Ländern gar nicht statistisch erfasst.','Einkommen hängt nie mit den Konsummöglichkeiten zusammen.','Einkommen ist eine Bestandsgröße und keine Stromgröße.'],
+  'Studierende und Rentner haben niedrige Einkommen, ohne dauerhaft arm zu sein. Konsummöglichkeiten hängen vor allem vom permanenten Einkommen ab, nicht vom transitorischen.')
+]},
+{n:'Ursachen',grp:'k',d:'Warum die Ungleichheit steigt: technologischer Wandel, Globalisierung, imperfekte Arbeitsmärkte, soziale Normen.',fig:G16.hi,T:[
+ {t:'sort',text:'Welcher Erklärungsgrund für steigende Ungleichheit ist gemeint?',items:[['Roboter und Computer brauchen hochgebildete Fachkräfte.',0,['Technik','Globalisierung','Arbeitsmarkt']],['Importe ersetzen Güter, die früher Geringqualifizierte hergestellt haben.',1,['Technik','Globalisierung','Arbeitsmarkt']],['Weniger Gewerkschaftsmitglieder und weniger Tarifbindung.',2,['Technik','Globalisierung','Arbeitsmarkt']],['Exporte skillintensiver Güter erhöhen die Löhne der Gebildeten.',1,['Technik','Globalisierung','Arbeitsmarkt']],['Unternehmen haben Lohnsetzungsmacht.',2,['Technik','Globalisierung','Arbeitsmarkt']]],
+  ex:'Ein wesentlicher Teil des Anstiegs lässt sich durch die gestiegene Nachfrage nach hochgebildeten Arbeitskräften erklären – über Technik und über den Außenhandel (komparativer Vorteil bei skillintensiven Gütern, Kapitel 17).'},
+ mc20('Warum erhöht technologischer Wandel die Ungleichheit?','Die Nachfrage nach Hochgebildeten steigt, Geringqualifizierte fürchten um Jobs.',['Neue Technik senkt die Löhne aller Arbeitskräfte in gleichem Maße.','Neue Technik erhöht vor allem die Nachfrage nach Geringqualifizierten.','Neue Technik macht Bildung für den Lohn bedeutungslos.'],'Der Lohnabstand zwischen hoch- und geringqualifizierten Arbeitskräften wächst.',G16.hi),
+ mc20('Welche Rolle spielen Gewerkschaften laut Vorlesung?','Sie handeln Tarifverträge aus; sinkende Mitgliederquoten schwächen ihre Position.',['Sie legen den gesetzlichen Mindestlohn ohne Beteiligung des Staates fest.','Sie haben seit 1973 immer mehr Mitglieder und mehr Verhandlungsmacht.','Sie verhindern, dass Unternehmen Lohnsetzungsmacht haben können.'],'Tarifautonomie: Gewerkschaften und Arbeitgeber verhandeln selbst. Mitgliederquote 24 % (1973) gegenüber 12 % (2006).'),
+ mc20('Ein Land hat einen komparativen Vorteil bei Gütern, die viel Können erfordern. Was passiert bei mehr Welthandel?','Die Löhne der Gebildeten steigen, die der Geringqualifizierten geraten unter Druck.',['Die Löhne der Geringqualifizierten steigen, die der Gebildeten sinken.','Alle Löhne steigen gleich stark, weil Handel allen nützt.','Die Löhne bleiben gleich, nur die Preise der Güter ändern sich.'],'Exportbranchen fragen mehr gebildete Arbeit nach, Importe ersetzen einfache Arbeit. Gesamtwohlfahrt steigt, aber die Verteilung ändert sich (vgl. Kapitel 17).')
+]},
+{n:'Bewertung & Politik',grp:'k',d:'Ist Ungleichheit ein Problem? Argumente dafür und dagegen. Umverteilung, Bildung, soziale Sicherung und weitere Maßnahmen.',fig:G16.hi,T:[
+ {t:'sort',text:'Spricht das laut Vorlesung dafür, dass Ungleichheit ein Problem ist, oder dagegen?',cats:['ja, ein Problem','nein, kein Problem'],items:[['Ungleichheit setzt Anreize, sich anzustrengen.',1],['Sie schränkt die Möglichkeiten der am schlechtesten Gestellten ein.',0],['Sie ist teilweise strukturell bedingt.',1],['Sie führt zu politischer und ökonomischer Machtkonzentration (Piketty).',0],['Sie verursacht Fairnessbedenken, Konflikte und Unruhen.',0]],
+  ex:'Ob und wie viel Ungleichheit akzeptabel ist, ist auch normativ und wird über Wahlen entschieden. Weitgehend Konsens ist, dass die aktuelle Ungleichheit zu hoch ist. Der Wachstumseffekt ist umstritten.'},
+ mc20('Was besagt der egalitäre Liberalismus?','Ungleichheit ist gut, solange sie die am schlechtesten Gestellten besserstellt.',['Ungleichheit ist immer schlecht und muss vollständig beseitigt werden.','Ungleichheit ist gut, solange sie das Durchschnittseinkommen erhöht.','Ungleichheit ist egal, solange der Markt frei funktioniert.'],'Maßstab ist die Lage der Ärmsten im Vergleich zu einer Welt mit perfekter Gleichheit (Gedanke von John Rawls).'),
+ mc20('Review-Frage: Welche Maßnahme wirkt laut Vorlesung am nachhaltigsten gegen Ungleichheit?','Investition in Bildung, möglichst früh im Leben.',['Höherer Mindestlohn als lohnbezogene Maßnahme.','Schaffung zusätzlicher Arbeitsanreize.','Umverteilung, zum Beispiel über die Erbschaftsteuer.'],
+  'Bildung erhöht das Angebot an gut Gebildeten und dämpft so den Lohnabstand. Frühkindliche Bildung verspricht laut Heckman die höchsten sozialen und wirtschaftlichen Renditen.'),
+ {t:'sort',text:'Zu welcher Maßnahmengruppe gehört das?',items:[['Progressive Einkommensteuer',0,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Frühkindliche Förderung',1,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Bürgergeld zur Grundsicherung',2,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Requalifizierung nach Strukturwandel',3,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Erbschaftsteuer',0,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Kurzarbeitergeld in Krisen',2,['Umverteilung','Bildung','soziale Sicherung','weitere']],['Hilfe für benachteiligte Regionen',3,['Umverteilung','Bildung','soziale Sicherung','weitere']]],
+  ex:'Umverteilung: progressive Einkommen-, Erbschaft-, Kapitalertrag- (und Vermögen-)steuer. Soziale Sicherung dient laut Vorlesung der Absicherung und Überbrückung von Krisen, nicht der nachhaltigen Armutsbekämpfung.'},
+ mc20('Welchen Zielkonflikt nennt die Folie zur Umverteilung?','Effizienz gegen Gerechtigkeit',['Wachstum gegen Inflation','Export gegen Import','Bildung gegen Gesundheit'],'Umverteilung über Steuern kann Anreize verzerren (Effizienzverlust, vgl. Kapitel 7), macht das Ergebnis aber gerechter.'),
+ mc20('Warum sollten mehr Bildungsinvestitionen die Lohnungleichheit verringern?','Das Angebot an Gebildeten steigt; übersteigt es die Nachfrage, wachsen ihre Löhne langsamer.',['Die Nachfrage nach Gebildeten sinkt; dadurch fallen alle Löhne gleichmäßig.','Das Angebot an Geringqualifizierten steigt; dadurch steigen deren Löhne stark.','Bildung erhöht die Steuern der Reichen und senkt so ihre Nettolöhne.'],'Wie auf jedem Markt: Mehr Angebot bei gegebener Nachfrage drückt den Preis, hier den Lohnaufschlag für Bildung.')
+]},
+{n:'Klausur',grp:'k',d:'Gemischt: Gini aus einer Verteilung, Armutsgrenze und -quote. Mit „Neue Zahlen“ beliebig oft.',fig:G16.q4,gen:gen16(['gini','arm','gini','arm','gini'],5),T:[]},
+{n:'Rechnen',grp:'t',d:'Gini mit Terzilen wie auf der Folie (Breite 33) und Armutsquoten mit krummen Zahlen.',fig:G16.ter,gen:gen16(['giniT','armT','giniT','armT'],4),T:[]},
+{n:'Klausur',grp:'t',d:'Gemischte Rechenaufgaben mit dem Taschenrechner. „Neue Zahlen“ erzeugt neue Verteilungen.',fig:G16.ter,gen:gen16(['giniT','armT','giniT','gini','armT'],5),T:[]}
+];
+LV16.forEach((l,i)=>{ if(!l.T.length&&l.gen) l.T=l.gen(20261216+i); });
+function initK16(){ if(!ST.k16Seeds) ST.k16Seeds={}; LV16.forEach((l,i)=>{ if(l.gen&&ST.k16Seeds[i]!=null) l.T=l.gen(ST.k16Seeds[i]); }); }
+function newNumbers16(l){ if(!LV16[l].gen) return; ST.k16Seeds[l]=Math.floor(Math.random()*1e9); LV16[l].T=LV16[l].gen(ST.k16Seeds[l]); RES[l]=LV16[l].T.map(()=>null); cur={l,i:0}; save(); renderLevels(); renderTask(); }
+const lab16={s:[5,10,15,25,45]};
+function renderLab16(){
+  animId++; dragCb=null; areaCb=null; levelsEl.hidden=true; minibox.hidden=true;
+  panel.innerHTML=`<div class="lab"><h2>Lorenzkurve und Gini</h2><p>Verteile das Einkommen auf fünf gleich große Gruppen (Quintile). Die Anteile werden automatisch auf 100 % gebracht und von arm nach reich sortiert.</p>
+   <div class="presets" style="margin-bottom:12px"><button class="pre" data-p="g">Gleichverteilung</button><button class="pre" data-p="m">Mittel</button><button class="pre" data-p="u">Sehr ungleich</button><button class="pre" data-p="x">Gleicher Gini, andere Form</button></div>
+   ${lab16.s.map((v,i)=>`<div class="sl2"><div class="top"><span>Gruppe ${i+1}</span><span id="v16${i}"></span></div><input type="range" id="r16${i}" min="1" max="60" step="1" value="${v}" aria-label="Gruppe ${i+1}"></div>`).join('')}
+   <div class="calcline" id="cl16"></div><div class="readout" id="ro16"></div><div class="note" id="n16"></div></div>`;
+  const PRE={g:[20,20,20,20,20],m:[8,14,18,24,36],u:[2,4,8,16,70],x:[10,10,10,10,60]};
+  const upd=()=>{ const t=lab16.s.reduce((a,b)=>a+b,0), sh=lab16.s.map(x=>x/t*100).sort((a,b)=>a-b), L=lorenz16(sh);
+    lab16.s.forEach((v,i)=>{document.getElementById('r16'+i).value=v; document.getElementById('v16'+i).textContent=fmt(v/t*100,1)+' %';});
+    drawScene(lorScene(sh));
+    document.getElementById('cl16').innerHTML=`B = ${fmt(L.B,0)} · Gini = (5.000 − ${fmt(L.B,0)}) / 5.000 = ${fmt(L.G,3)}`;
+    document.getElementById('ro16').innerHTML=rd([['Ärmste 20 %',fmt(sh[0],1)+' %'],['Ärmste 40 %',fmt(L.c[2],1)+' %'],['Reichste 20 %',fmt(sh[4],1)+' %'],['Gini',fmt(L.G,3)]]);
+    document.getElementById('n16').innerHTML=L.G<0.01?'<b>Gleichverteilung:</b> Lorenzkurve = 45-Grad-Linie, Gini = 0.':`Je weiter die Lorenzkurve unter der Diagonale liegt, desto größer Fläche A und desto höher der Gini.`; };
+  lab16.s.forEach((_,i)=>document.getElementById('r16'+i).oninput=e=>{lab16.s[i]=+e.target.value;upd();});
+  panel.querySelectorAll('.pre').forEach(b=>b.onclick=()=>{lab16.s=PRE[b.dataset.p].slice();upd();});
+  upd();
+}
+function renderForm16(){
+  animId++; dragCb=null; areaCb=null; levelsEl.hidden=true; minibox.hidden=true; drawScene(G16.ter());
+  const rows=[
+   ['Lorenzkurve: kumulierte Bevölkerung (%) → kumuliertes Einkommen (%)','Einkommensverteilung zeichnen.','Gleichverteilung = 45-Grad-Linie; je weiter darunter, desto ungleicher.'],
+   ['Fläche A + B = (100 · 100)/(2) = 5.000','Dreieck unter der 45-Grad-Linie (Achsen in %).','Bezugsgröße für den Gini.'],
+   ['Trapez = (h₁ + h₂)/(2) · b','Fläche B stückweise unter der Lorenzkurve.','h = kumulierte Einkommensanteile an den Rändern, b = Breite der Gruppe.'],
+   ['Gini = (A)/(A + B) = (5.000 − B)/(5.000)','Gini-Koeffizient.','0 = Gleichverteilung, 1 = einer hat alles. Verschiedene Verteilungen können denselben Gini haben.'],
+   ['Armutsgrenze = 0,6 · mittleres Nettoäquivalenzeinkommen','Relative Armut.','Bedarfsgewichtetes Pro-Kopf-Einkommen im Haushalt.'],
+   ['Armutsrisikoquote = (Personen unter der Grenze)/(Bevölkerung) · 100','Anteil der relativ Armen.','Deutschland ca. 16 %, EU 17 %.'],
+   ['Absolute Armut: < 1,90 $ pro Tag','Weltweite Armut.','2017: 689 Mio. Menschen (9,2 %).']];
+  panel.innerHTML=`<div class="lab"><h2>Formeln in Kapitel 16</h2><p class="fintro">Wofür du welche Formel brauchst und warum. Diagramm: Terzil-Beispiel der Vorlesung (10 %, 20 %, 70 %), Gini ≈ 0,41.</p><div class="fgroup"><h3><span>1</span>Ungleichheit und Armut messen</h3>${rows.map(r=>`<div class="frow"><div class="fm">${fx(r[0])}</div><div class="fw"><b>Wofür:</b> ${r[1]}</div><div class="fy"><b>Warum:</b> ${r[2]}</div></div>`).join('')}</div>
+   <div class="fgroup"><h3><span>2</span>Rezept Gini</h3><ol class="recipe"><li>Anteile von arm nach reich sortieren und kumulieren.</li><li>Breite je Gruppe bestimmen (Quartile 25, Quintile 20, Terzile 33).</li><li>Je Gruppe ein Trapez: (vorheriger + neuer kumulierter Wert)/2 · Breite.</li><li>B = Summe der Trapeze.</li><li>Gini = (5.000 − B)/5.000.</li></ol></div></div>`;
+}
+
 // ================= Abfrage (je Kapitel getrennt) =================
 const CH={k3:{LV:LV3,tag:'Kap. 3.2',eb:'Einführung in die VWL · Kapitel 3 Teil 2',h1:'<span class="e">Elastizität</span> und ihre <span class="u">Anwendungen</span>'},
           k5:{LV:LV5,tag:'Kap. 5',eb:'Einführung in die VWL · Kapitel 5',h1:'Unternehmen in <span class="s">Wettbewerbs</span><span class="d">märkten</span>',form:()=>renderForm5()},
@@ -3185,6 +3296,7 @@ const CH={k3:{LV:LV3,tag:'Kap. 3.2',eb:'Einführung in die VWL · Kapitel 3 Teil
           kv:{LV:LVV,tag:'Vertiefung',eb:'Einführung in die VWL · Kapitel 9 · Vertiefung mit Zufallszahlen',h1:'<span class="s">Vermeidungs</span>training',form:()=>renderFormV()},
           k11:{LV:LV11,tag:'Kap. 11',eb:'Einführung in die VWL · Kapitel 11',h1:'Das <span class="s">Monopol</span>',form:()=>renderForm11()},
           k17:{LV:LV17,tag:'Kap. 17',eb:'Einführung in die VWL · Kapitel 17 Teil 1 und 2',h1:'Handelsvorteile und <span class="s">Außenhandel</span>',form:()=>renderForm17()},
+          k16:{LV:LV16,tag:'Kap. 16',eb:'Einführung in die VWL · Kapitel 16',h1:'Einkommens<span class="s">ungleichheit</span> und Armut',form:()=>renderForm16()},
           k20:{LV:LV20,tag:'Kap. 20 · 21',eb:'Einführung in die VWL · Kapitel 20 und 21 · Makroökonomik',h1:'BIP und <span class="s">Wachstum</span>',form:()=>renderForm20()}};
 // ================= Überreiter Kopfrechnen / Taschenrechner für alle Kapitel =================
 function hardNum(x){ if(!isFinite(x)) return false; const a=Math.abs(x);
@@ -3246,6 +3358,7 @@ if(!ST.k17v2){ delete ST.k17; delete ST.k17Seeds; ST.k17v2=1; }
   if(ST.k17Seeds){ const n={}; Object.keys(M).forEach(o=>{ if(ST.k17Seeds[o]!=null) n[M[o]]=ST.k17Seeds[o]; }); ST.k17Seeds=n; } })();
 initK17();
 initK20();
+initK16();
 function loadCh(k){
   chKey=CH[k]?k:'k3'; LV=CH[chKey].LV; const st=ST[chKey]||{};
   RES=LV.map((l,i)=>l.T.map((_,j)=>(st.res&&st.res[i]&&st.res[i][j]!==undefined)?st.res[i][j]:null));
@@ -3631,6 +3744,26 @@ SI.k20={
  'V1 + V2 · Klausur':{p:'Beide Teile gemischt. So gehst du vor:',
   st:['Teil 1: Wertschöpfung, Verwendung, nominal/real, Deflator und Inflation','Teil 2: Skalenerträge über die Exponentensumme','Intensive Form und Grenzertrag ableiten','Verdopplungszeit mit 70 / g']}
 };
+Object.assign(INTRO,{'k16|':{h:'Einkommensungleichheit und Armut',
+  p:'Kapitel 16 fragt, wie ungleich Einkommen verteilt sind, warum die Ungleichheit steigt und was der Staat dagegen tun kann. Gemessen wird Ungleichheit mit der Lorenzkurve und dem Gini-Koeffizienten, Armut absolut (weniger als 1,90 $ am Tag) oder relativ (unter 60 % des mittleren Nettoäquivalenzeinkommens). Ein Großteil des Anstiegs geht auf die wachsende Nachfrage nach hochgebildeten Arbeitskräften zurück; am nachhaltigsten hilft deshalb Bildung, möglichst früh im Leben.',
+  fig:['k16',0,0], cap:'Terzil-Beispiel der Vorlesung: 10 %, 20 % und 70 % des Einkommens, Gini ≈ 0,41.',
+  li:[['Lorenzkurve','kumulierte Bevölkerung gegen kumuliertes Einkommen'],['Gini',`${FR('Fläche A','Fläche A + B')} = ${FR('5.000 − B','5.000')}, zwischen 0 und 1`],['Absolute Armut','< 1,90 $ pro Tag (2017: 689 Mio. Menschen)'],['Relative Armut','< 60 % des mittleren Nettoäquivalenzeinkommens; Deutschland ca. 16 %'],['Ursachen','Technik, Globalisierung, imperfekte Arbeitsmärkte, soziale Normen'],['Politik','Umverteilung, Bildung, soziale Sicherung, Requalifizierung, Mindestlohn']],
+  kl:'Typisch in der Klausur: aus Einkommensanteilen die Lorenzkurve zeichnen und den Gini über die Trapezformel berechnen, dazu Single-Choice-Fragen zu Gini-Eigenschaften, Armutsmaßen und der nachhaltigsten Maßnahme (Bildung).'}});
+SI.k16={
+ 'Lorenzkurve & Gini':{p:'Die Lorenzkurve sortiert die Bevölkerung von arm nach reich und zeigt, welchen Anteil am Einkommen die ärmsten x % zusammen haben. Der Gini fasst die Abweichung von der 45-Grad-Linie in einer Zahl zusammen.',fig:1,
+  st:['Anteile von arm nach reich kumulieren','Fläche A + B = 5.000 (Achsen in %)','Fläche B als Summe von Trapezen: (h₁ + h₂)/2 · Breite','Gini = (5.000 − B)/5.000'],
+  bsp:'Terzile 10/20/70 %: kumuliert 10, 30, 100. B = 165 + 660 + 2.145 = 2.970. Gini = (5.000 − 2.970)/5.000 ≈ 0,41.',
+  tip:'Gini 0 = Gleichverteilung, 1 = einer hat alles. Verschiedene Lorenzkurven können denselben Gini haben.'},
+ 'Armut':{p:'Absolute Armut misst eine feste Grenze für das Existenzminimum, relative Armut den Abstand zum mittleren Einkommen im eigenen Land. Beide Maße haben Schwächen.',fig:1,
+  li:[['Absolut','< 1,90 $ pro Tag; in entwickelten Ländern kaum relevant'],['Relativ','< 60 % des mittleren Nettoäquivalenzeinkommens'],['Nettoäquivalenzeinkommen','bedarfsgewichtetes Pro-Kopf-Einkommen im Haushalt'],['Armutsrisikoquote','Anteil der Bevölkerung unter der Grenze (D ca. 16 %, EU 17 %)'],['Messprobleme','Lebenszyklus, transitorisches vs. permanentes Einkommen; Auswanderung Reicher senkt relative Armut']],
+  bsp:'Mittleres NÄE 2.000 € ⇒ Grenze 1.200 €. 80 von 500 Personen darunter ⇒ Quote 16 %.'},
+ 'Ursachen':{p:'Ein wesentlicher Teil der steigenden Ungleichheit kommt aus der höheren Nachfrage nach hochgebildeten Arbeitskräften.',
+  li:[['Technologischer Wandel','Computer und Roboter brauchen Hochqualifizierte'],['Globalisierung','Exporte skillintensiver Güter, Importe ersetzen einfache Arbeit'],['Imperfekte Arbeitsmärkte','Lohnsetzungsmacht, sinkende Tarifbindung (Gewerkschaften 24 % 1973, 12 % 2006)'],['Soziale Normen','veränderte Vorstellungen über angemessene Löhne']]},
+ 'Bewertung & Politik':{p:'Ob Ungleichheit ein Problem ist, ist auch eine normative Frage. Weitgehend Konsens: Die aktuelle Ungleichheit ist zu hoch. Welche Politik hilft, hängt von den Ursachen ab.',
+  li:[['Nein','strukturell bedingt, setzt Anreize; egalitärer Liberalismus'],['Ja','begrenzt Chancen der Ärmsten, Machtkonzentration (Piketty), Konflikte'],['Umverteilung','progressive Einkommen-, Erbschaft-, Kapitalertragsteuer; Effizienz ⇔ Gerechtigkeit'],['Bildung','am nachhaltigsten, besonders frühkindlich (Heckman)'],['Soziale Sicherung','ALG I, Kurzarbeitergeld, Bürgergeld: Absicherung, keine nachhaltige Lösung']]},
+ 'Klausur':{p:'Gemischte Aufgaben. So gehst du vor:',st:['Anteile sortieren und kumulieren','Trapeze für Fläche B, dann Gini','Armutsgrenze = 0,6 · mittleres NÄE','Quote = Arme / Bevölkerung · 100']},
+ 'Rechnen':{p:'Wie auf der Folie mit Terzilen (Breite 33) und krummen Zahlen.',st:['Kumulieren','B₁, B₂, B₃ mit Breite 33','Gini = (5.000 − B)/5.000 auf drei Stellen']}
+};
 let introSel=null;
 function introKey(L){ const t=lvTeil(L); if(INTRO[chKey+'|'+t]) return chKey+'|'+t; if(INTRO[chKey+'|V1']) return chKey+'|V1'; return INTRO[chKey+'|']?chKey+'|':null; }
 function introFig(f){ const L=CH[f[0]].LV[f[1]]; const fn=(L.T.find(t=>t.fig)||{}).fig||L.fig; return fn(f[2]); }
@@ -3725,7 +3858,7 @@ function renderTask(){
   if(KSAVED) h+=`<p class="hint">Diese Aufgabe ist abgegeben. Die Auswertung kommt nach der letzten Aufgabe.</p>`;
   h+=`<div class="actions"><button class="btn" id="chk" ${KREV||KSAVED?'disabled':''}>${KM?'Speichern und weiter':'Prüfen'}</button><button class="btn ghost" id="prev" ${cur.i===0&&cur.l===0?'disabled':''}>Zurück</button><button class="btn ghost" id="next">${cur.i===L.T.length-1?(cur.l===LV.length-1?'Von vorn':'Nächste Stufe'):'Weiter'}</button>${L.gen?'<button class="btn ghost" id="newn">Neue Zahlen</button>':''}</div><div id="fb"></div>`;
   panel.innerHTML=h;
-  const nb=document.getElementById('newn'); if(nb) nb.onclick=()=>(pktClear(cur.l),chKey==='k11'?newNumbers11(cur.l):chKey==='k17'?newNumbers17(cur.l):chKey==='k20'?newNumbers20(cur.l):newNumbersV(cur.l));
+  const nb=document.getElementById('newn'); if(nb) nb.onclick=()=>(pktClear(cur.l),chKey==='k11'?newNumbers11(cur.l):chKey==='k17'?newNumbers17(cur.l):chKey==='k20'?newNumbers20(cur.l):chKey==='k16'?newNumbers16(cur.l):newNumbersV(cur.l));
   const fig=t.fig||L.fig; if(t.t!=='point'&&t.t!=='shape'&&t.t!=='pick'&&t.t!=='area') drawScene(fig(0));
 
   // MC
@@ -3823,6 +3956,7 @@ function renderLab(){
   if(chKey==='k11') return renderLab11();
   if(chKey==='k17') return renderLab17();
   if(chKey==='k20') return renderLab20();
+  if(chKey==='k16') return renderLab16();
   animId++; dragCb=null; levelsEl.hidden=true; minibox.hidden=true;
   let h=`<div class="lab"><div class="seg" style="margin-bottom:14px"><button id="mA" class="${lab.m==='A'?'on':''}">Nachfrage &amp; Ausgaben</button><button id="mB" class="${lab.m==='B'?'on':''}">Schocks &amp; Elastizität</button></div>`;
   if(lab.m==='A'){
@@ -3905,9 +4039,9 @@ function labB(){
 }
 
 // ================= Testmodus (Probeklausur über alle Kapitel) =================
-const CHN={k3:'Elastizität (Kap. 3.2)',k5:'Unternehmen im Wettbewerb (Kap. 5)',k7:'Preiskontrollen und Steuern (Kap. 7)',k8:'Öffentliche Güter und Externalitäten (Kap. 8 und 9)',kv:'Vermeidungstraining (Kap. 9+)',k11:'Monopol (Kap. 11)',k17:'Handelsvorteile und Außenhandel (Kap. 17)',k20:'BIP und Wachstum (Kap. 20 und 21)'};
+const CHN={k3:'Elastizität (Kap. 3.2)',k5:'Unternehmen im Wettbewerb (Kap. 5)',k7:'Preiskontrollen und Steuern (Kap. 7)',k8:'Öffentliche Güter und Externalitäten (Kap. 8 und 9)',kv:'Vermeidungstraining (Kap. 9+)',k11:'Monopol (Kap. 11)',k17:'Handelsvorteile und Außenhandel (Kap. 17)',k16:'Ungleichheit und Armut (Kap. 16)',k20:'BIP und Wachstum (Kap. 20 und 21)'};
 const XKEY='vwltest-v1';
-let XS=null; try{XS=JSON.parse(localStorage.getItem(XKEY)||'null');}catch(e){} if(!XS) XS={ch:Object.keys(CHN),art:'mix',n:20,min:0,hist:[]}; if(!XS.vl) XS.vl='alle'; if(!XS.k20){ XS.k20=1; if(Array.isArray(XS.ch)&&!XS.ch.includes('k20')) XS.ch.push('k20'); }
+let XS=null; try{XS=JSON.parse(localStorage.getItem(XKEY)||'null');}catch(e){} if(!XS) XS={ch:Object.keys(CHN),art:'mix',n:20,min:0,hist:[]}; if(!XS.vl) XS.vl='alle'; if(!XS.k20){ XS.k20=1; if(Array.isArray(XS.ch)&&!XS.ch.includes('k20')) XS.ch.push('k20'); } if(!XS.k16){ XS.k16=1; if(Array.isArray(XS.ch)&&!XS.ch.includes('k16')) XS.ch.push('k16'); }
 const xsave=()=>{try{localStorage.setItem(XKEY,JSON.stringify(XS));}catch(e){}};
 let EX=null, exTimer=null;
 function examPool(){
