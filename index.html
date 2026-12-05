@@ -3122,6 +3122,72 @@ T20.defl(rngV(31)), T20.chain(rngV(32)),
 {n:'V1 + V2 · Klausur',grp:'t',d:'Teil 1 und 2 gemischt mit Taschenrechner: Klausurtabelle, Verkettung, Cobb-Douglas und Wachstumsfaktoren.',fig:G20.nr,gen:gen20(['tab','chainT','cdT','grT','vwT'],5),T:[]}
 ];
 LV20.forEach((l,i)=>{ if(!l.T.length&&l.gen) l.T=l.gen(20261204+i); });
+// ---- Herleitungen V2 (Skalenerträge, intensive Form, Ableitungen) ----
+const sp=(b,e)=>`${b}<sup>${e}</sup>`, fe=x=>fmt(x,2);
+Object.assign(T20,{
+ hom:R=>{ const p=pickV(R,[[0.25,0.25],[0.2,0.3],[0.3,0.7],[0.4,0.6],[0.6,0.9],[0.75,0.75],[0.5,1.5],[0.8,1.2]]), s=p[0]+p[1], A=pickV(R,[2,3,5]), x=4, f=Math.pow(x,s);
+   const art=s<1?'fallende':s>1?'steigende':'konstante';
+   return {t:'calc',m:'k',text:`Y = F(L, K) = ${A} · ${sp('L',fe(p[0]))} · ${sp('K',fe(p[1]))}. Alle Inputs werden mit x multipliziert. Leite F(xL, xK) her.`,
+     formula:['F(xL, xK) = A · (xL)^α · (xK)^β = x^(α + β) · A · L^α · K^β'],
+     fields:[['Exponent von x (Homogenitätsgrad)',s],['Faktor, um den Y steigt, wenn x = 4',f]],
+     ex:`F(xL, xK) = ${A} · (xL)<sup>${fe(p[0])}</sup> · (xK)<sup>${fe(p[1])}</sup> = ${A} · x<sup>${fe(p[0])}</sup>${sp('L',fe(p[0]))} · x<sup>${fe(p[1])}</sup>${sp('K',fe(p[1]))} = x<sup>${fe(s)}</sup> · Y. Bei x = 4: 4<sup>${fe(s)}</sup> = ${fmt(f)}. Exponentensumme ${fe(s)} ${s<1?'< 1':s>1?'> 1':'= 1'} ⇒ ${art} Skalenerträge.`,fig:G20.cd}; },
+ der:R=>{ const A=pickV(R,[2,4,6,8]), b=pickV(R,[0.25,0.5]), k=b===0.5?pickV(R,[4,16,25,100]):pickV(R,[16,81,256]);
+   const d1=A*b*Math.pow(k,b-1), d2=A*b*(b-1)*Math.pow(k,b-2);
+   return {t:'calc',m:'k',text:`Pro-Kopf-Produktion y = ${A} · ${sp('k',fe(b))}. Leite zweimal nach k ab.`,formula:['∂y/∂k = A · β · k^(β − 1)','∂²y/∂k² = A · β · (β − 1) · k^(β − 2)'],
+     fields:[['Koeffizient A · β der 1. Ableitung',A*b],['Exponent β − 1',b-1],['Koeffizient A · β · (β − 1) der 2. Ableitung',A*b*(b-1)],['Exponent β − 2',b-2],[`Grenzertrag bei k = ${k}`,d1,0.006]],
+     ex:`∂y/∂k = ${A} · ${fe(b)} · k<sup>${fe(b-1)}</sup> = ${fmt(A*b)} · k<sup>${fe(b-1)}</sup>. ∂²y/∂k² = ${fmt(A*b)} · (${fe(b-1)}) · k<sup>${fe(b-2)}</sup> = ${fmt(A*b*(b-1))} · k<sup>${fe(b-2)}</sup> < 0, weil β − 1 < 0 ⇒ abnehmende Grenzerträge. Bei k = ${k}: ${fmt(A*b)} · ${k}<sup>${fe(b-1)}</sup> = ${fmt(d1,3)}.`,fig:G20.pf}; },
+ int:R=>{ const p=pickV(R,[[0.5,0.5],[0.75,0.25],[0.25,0.75],[0.6,0.6],[0.5,0.7],[0.4,0.4],[0.3,0.5]]), s=p[0]+p[1];
+   return {t:'calc',m:'k',text:`Y = A · ${sp('L',fe(p[0]))} · ${sp('K',fe(p[1]))}. Teile durch L und schreibe y = Y/L mit k = K/L als y = A · L<sup>a</sup> · k<sup>b</sup>.`,formula:['K^β = (k · L)^β = k^β · L^β','y = (A · L^α · k^β · L^β)/(L) = A · L^(α + β − 1) · k^β'],
+     fields:[['Exponent a von L',r2_20(s-1)],['Exponent b von k',p[1]]],
+     ex:`K = k · L einsetzen: Y = A · L<sup>${fe(p[0])}</sup> · k<sup>${fe(p[1])}</sup> · L<sup>${fe(p[1])}</sup> = A · L<sup>${fe(s)}</sup> · k<sup>${fe(p[1])}</sup>. Durch L: y = A · L<sup>${fe(s-1)}</sup> · k<sup>${fe(p[1])}</sup>. ${Math.abs(s-1)<1e-9?'Weil α + β = 1, fällt L heraus: y = A · k<sup>'+fe(p[1])+'</sup>.':'Weil α + β ≠ 1, bleibt L stehen – die intensive Form ohne L gibt es nur bei konstanten Skalenerträgen.'}`,fig:G20.cd}; },
+ homT:R=>{ const a=Math.round((0.15+R()*0.6)*100)/100, b=Math.round((0.15+R()*0.7)*100)/100, x=pickV(R,[1.5,2,2.5,3]), s=a+b;
+   return {t:'calc',m:'t',text:`F(L, K) = ${sp('L',fe(a))} · ${sp('K',fe(b))}. Alle Inputs steigen um den Faktor x = ${fmt(x)}. Drei Nachkommastellen.`,formula:['F(xL, xK) = x^(α + β) · F(L, K)'],
+     fields:[['Homogenitätsgrad α + β',r2_20(s),0.006],['Faktor x^(α + β)',Math.pow(x,s),0.002],['Prozentuale Output-Änderung',(Math.pow(x,s)-1)*100,0.06]],
+     ex:`α + β = ${fe(a)} + ${fe(b)} = ${fe(s)}. ${fmt(x)}<sup>${fe(s)}</sup> = ${fmt(Math.pow(x,s),3)} ⇒ Output +${fmt((Math.pow(x,s)-1)*100,1)} % bei +${fmt((x-1)*100,0)} % Inputs (${s<1?'fallende':s>1?'steigende':'konstante'} Skalenerträge).`,fig:G20.cd}; },
+ derT:R=>{ const A=pickV(R,[1.5,2,3]), b=pickV(R,[0.3,0.35,0.4]), k1=Math.round(2+R()*8), k2=Math.round(40+R()*80), m=x=>A*b*Math.pow(x,b-1);
+   return {t:'calc',m:'t',text:`y = ${fmt(A)} · ${sp('k',fe(b))}. Vergleiche den Grenzertrag des Kapitals in einem kapitalarmen (k = ${k1}) und einem kapitalreichen Land (k = ${k2}). Drei Nachkommastellen.`,formula:['∂y/∂k = A · β · k^(β − 1)'],
+     fields:[[`Grenzertrag bei k = ${k1}`,m(k1),0.0015],[`Grenzertrag bei k = ${k2}`,m(k2),0.0015],['Verhältnis arm / reich',m(k1)/m(k2),0.011]],
+     ex:`∂y/∂k = ${fmt(A*b,3)} · k<sup>${fe(b-1)}</sup>. Arm: ${fmt(m(k1),3)}, reich: ${fmt(m(k2),3)}. Verhältnis = (${k2}/${k1})<sup>${fe(1-b)}</sup> = ${fmt(m(k1)/m(k2))} – unabhängig von A. Das ist der Catch-up-Effekt in Zahlen.`,fig:G20.pf}; }
+});
+const LV20H=[
+{n:'V2 · Herleitung Skalenerträge',teil:'V2',grp:'k',d:'Teil 2 · Schritt für Schritt wie in der Vorlesung: F(xL, xK) mit Potenzgesetzen umformen, x ausklammern, Homogenitätsgrad ablesen.',fig:G20.cd,gen:gen20(['hom','hom','hom']),T:[
+ mc20('Herleitung, Schritt 1: Y = A · L<sup>α</sup> · K<sup>β</sup>. Wie schreibt man F(xL, xK)?','A · (xL)<sup>α</sup> · (xK)<sup>β</sup>',['x · A · L<sup>α</sup> · K<sup>β</sup>','A · x · L<sup>α</sup> · x · K<sup>β</sup>','(xA) · (xL)<sup>α</sup> · (xK)<sup>β</sup>'],
+  'Jeder Input wird ersetzt: L → xL und K → xK. A ist die Technologie und bleibt konstant, sie wird nicht mit x multipliziert. Dass am Ende x · Y herauskommt, ist erst zu zeigen.',G20.cd),
+ mc20('Schritt 2: Welches Potenzgesetz zerlegt (xL)<sup>α</sup>?','(xL)<sup>α</sup> = x<sup>α</sup> · L<sup>α</sup>',['(xL)<sup>α</sup> = x · L<sup>α</sup>','(xL)<sup>α</sup> = x<sup>α</sup> + L<sup>α</sup>','(xL)<sup>α</sup> = (x · α) · L'],
+  'Potenz eines Produkts: (a · b)<sup>n</sup> = a<sup>n</sup> · b<sup>n</sup>. Damit: A · x<sup>α</sup>L<sup>α</sup> · x<sup>β</sup>K<sup>β</sup>.',G20.cd),
+ mc20('Schritt 3: Wie fasst man x<sup>α</sup> · x<sup>β</sup> zusammen?','x<sup>α + β</sup>',['x<sup>α · β</sup>','x<sup>α − β</sup>','(2x)<sup>α + β</sup>'],
+  'Gleiche Basis: Exponenten addieren. Ergebnis: F(xL, xK) = x<sup>α + β</sup> · A · L<sup>α</sup>K<sup>β</sup> = x<sup>α + β</sup> · Y.',G20.cd),
+ mc20('Schritt 4: F(xL, xK) = x<sup>α + β</sup> · Y. Was folgt bei α + β = 1?','F(xL, xK) = x · Y – konstante Skalenerträge.',['F(xL, xK) = Y – der Output bleibt immer gleich.','F(xL, xK) = x<sup>2</sup> · Y – steigende Skalenerträge.','F(xL, xK) = Y/x – fallende Skalenerträge.'],
+  'Genau die Folie „Ver-x-fachung aller Inputs“: x<sup>α + β</sup> = x<sup>1</sup> = x. Allgemein heißt α + β der Homogenitätsgrad: > 1 steigend, < 1 fallend.',G20.cd),
+ T20.hom(rngV(801)),
+ mc20('Warum lässt sich bei F(K, L) = K<sup>0,3</sup> + L<sup>0,7</sup> kein gemeinsamer Faktor x<sup>r</sup> ausklammern?','x<sup>0,3</sup>K<sup>0,3</sup> + x<sup>0,7</sup>L<sup>0,7</sup>: die Potenzen von x sind verschieden.',['x<sup>0,3</sup>K<sup>0,3</sup> + x<sup>0,7</sup>L<sup>0,7</sup>: die Summe der Exponenten ist 1.','x · (K<sup>0,3</sup> + L<sup>0,7</sup>): x lässt sich vollständig ausklammern.','x<sup>0,21</sup> · (K<sup>0,3</sup> + L<sup>0,7</sup>): die Exponenten werden multipliziert.'],
+  'Ausklammern geht nur, wenn jeder Summand dieselbe Potenz von x hat. Darum ist diese Funktion weder mit konstanten noch mit eindeutig steigenden Skalenerträgen beschreibbar – die Review-Frage der Folie.',G20.cd),
+ {t:'sort',text:'Welche Skalenerträge hat Y = A · F(L, K, H, N)? Addiere alle Exponenten.',cats:['konstant','steigend','fallend'],
+  items:[['A · L<sup>0,4</sup> · K<sup>0,3</sup> · H<sup>0,3</sup>',0],['A · L<sup>0,5</sup> · K<sup>0,3</sup> · H<sup>0,2</sup> · N<sup>0,1</sup>',1],['A · L<sup>0,3</sup> · K<sup>0,2</sup> · N<sup>0,2</sup>',2],['A · L<sup>0,25</sup> · K<sup>0,25</sup> · H<sup>0,25</sup> · N<sup>0,25</sup>',0],['A<sup>2</sup> · L<sup>0,5</sup> · K<sup>0,5</sup>',0]],
+  ex:'Mit allen vier Faktoren der Vorlesung: F(xL, xK, xH, xN) = x<sup>Summe</sup> · Y. Summe 1,0 / 1,1 / 0,7 / 1,0. A<sup>2</sup> ist kein Input und zählt nicht mit: konstante Technologie.'}
+]},
+{n:'V2 · Herleitung intensive Form',teil:'V2',grp:'k',d:'Teil 2 · Von Y = A · F(L, K) zur Pro-Kopf-Form y = A · k<sup>β</sup>, und wann das nicht geht. Erste und zweite Ableitung nach k.',fig:G20.pf,gen:gen20(['int','der','int','der']),T:[
+ mc20('Allgemeine Herleitung: A · F(xL, xK, xH, xN) = x · Y gilt für jedes x > 0. Welches x liefert die intensive Form?','x = 1/L',['x = L','x = K/L','x = 1/K'],
+  'Mit x = 1/L: A · F(1, K/L, H/L, N/L) = Y/L, also y = A · F(1, k, h, n). Der erste Input ist dann 1 und fällt aus der Betrachtung.',G20.pf),
+ mc20('Cobb-Douglas: Y/L = A · L<sup>α</sup>K<sup>β</sup> / L. Mit welcher Umformung von L im Nenner geht es weiter?','L = L<sup>α</sup> · L<sup>β</sup>, weil α + β = 1',['L = L<sup>α</sup> + L<sup>β</sup>, weil α + β = 1','L = L<sup>α · β</sup>, weil α · β < 1','L = L<sup>α</sup> / L<sup>β</sup>, weil α > β'],
+  'Erst die konstanten Skalenerträge machen das möglich: L<sup>1</sup> = L<sup>α + β</sup> = L<sup>α</sup>L<sup>β</sup>. Dann: A · (L<sup>α</sup>/L<sup>α</sup>) · (K<sup>β</sup>/L<sup>β</sup>) = A · (K/L)<sup>β</sup> = A · k<sup>β</sup>.',G20.pf),
+ mc20('Warum steht in der intensiven Form y = A · k<sup>β</sup> nur noch β und kein α mehr?','L<sup>α</sup> kürzt sich weg, nur K<sup>β</sup>/L<sup>β</sup> = k<sup>β</sup> bleibt.',['α ist bei Cobb-Douglas immer gleich null.','α wird beim Ableiten nach k zu null.','α und β sind bei Cobb-Douglas immer gleich groß.'],
+  'α steckt indirekt drin: β = 1 − α. Ein größerer Arbeitsanteil α heißt kleineres β und damit schneller abnehmende Grenzerträge.',G20.pf),
+ T20.int(rngV(811)),
+ mc20('Für y = A · k<sup>β</sup> gilt ∂y/∂k = A · β · k<sup>β − 1</sup>. Warum ist das positiv?','A > 0, β > 0 und k<sup>β − 1</sup> > 0 für k > 0.',['Weil β − 1 > 0 gilt, sobald k größer als 1 ist.','Weil der Exponent β − 1 immer eine ganze Zahl ist.','Weil k<sup>β − 1</sup> für jedes k kleiner als 1 ist.'],
+  'Alle drei Faktoren sind positiv. Eine Potenz einer positiven Basis ist immer positiv, auch mit negativem Exponenten: k<sup>−0,5</sup> = 1/√k > 0.',G20.pf),
+ mc20('∂²y/∂k² = A · β · (β − 1) · k<sup>β − 2</sup>. Welcher Faktor macht das Ergebnis negativ?','(β − 1), weil 0 < β < 1',['k<sup>β − 2</sup>, weil der Exponent negativ ist','A, weil die Technologie abnimmt','β, weil β kleiner als 1 ist'],
+  'Die Folie markiert genau das: (β − 1) < 0, β · k<sup>β − 2</sup> > 0 ⇒ Produkt < 0 ⇒ konkav ⇒ abnehmende Grenzerträge. Ein negativer Exponent macht eine Potenz nicht negativ.',G20.pf),
+ T20.der(rngV(812)),
+ mc20('Produktionsfunktion mit einem Faktor: Y = A · L<sup>0,5</sup> (Folie 33). Was gilt für das Grenzprodukt der Arbeit?','∂Y/∂L = 0,5 · A · L<sup>−0,5</sup> > 0 und ∂²Y/∂L² < 0',['∂Y/∂L = 0,5 · A · L<sup>0,5</sup> > 0 und ∂²Y/∂L² > 0','∂Y/∂L = A · L<sup>−0,5</sup> < 0 und ∂²Y/∂L² > 0','∂Y/∂L = 0,5 · L<sup>−0,5</sup> > 0 und ∂²Y/∂L² = 0'],
+  '∂²Y/∂L² = 0,5 · (−0,5) · A · L<sup>−1,5</sup> = −0,25 · A · L<sup>−1,5</sup> < 0: abnehmendes Grenzprodukt der Arbeit. Dasselbe Muster wie beim Kapital.',G20.pf1),
+ mc20('Y = A · L<sup>α</sup>K<sup>β</sup>. Wie lässt sich das Grenzprodukt des Kapitals ∂Y/∂K schreiben?','β · A · L<sup>α</sup>K<sup>β − 1</sup> = β · Y/K',['β · A · L<sup>α</sup>K<sup>β − 1</sup> = β · Y/L','A · L<sup>α</sup>K<sup>β − 1</sup> = Y/K','α · β · A · L<sup>α − 1</sup>K<sup>β − 1</sup> = Y/(L · K)'],
+  'K<sup>β − 1</sup> = K<sup>β</sup>/K, also β · (A · L<sup>α</sup>K<sup>β</sup>)/K = β · Y/K. Das Grenzprodukt ist β mal das Durchschnittsprodukt des Kapitals.',G20.cd)
+]}];
+const LV20HT={n:'V2 · Herleitungen rechnen',teil:'V2',grp:'t',d:'Teil 2 · Homogenitätsgrad mit krummen Exponenten, Output-Faktor x<sup>α + β</sup>, Grenzerträge im Vergleich arm/reich.',fig:G20.cd,gen:gen20(['homT','derT','homT','derT'],4),T:[]};
+LV20HT.T=LV20HT.gen(20261205);
+LV20.splice(8,0,...LV20H); LV20.splice(16,0,LV20HT);
+(function(){ const mx=LV20.find(l=>l.n==='V1 + V2 · Klausur'&&l.grp==='k'); if(mx) mx.gen=gen20(['ws','vw','nr','defl','chain','cd','mpk','dbl','hom','der','int'],10); })();
 function initK20(){ if(!ST.k20Seeds) ST.k20Seeds={}; LV20.forEach((l,i)=>{ if(l.gen&&ST.k20Seeds[i]!=null) l.T=l.gen(ST.k20Seeds[i]); }); }
 function newNumbers20(l){ if(!LV20[l].gen) return; ST.k20Seeds[l]=Math.floor(Math.random()*1e9); LV20[l].T=LV20[l].gen(ST.k20Seeds[l]); RES[l]=LV20[l].T.map(()=>null); cur={l,i:0}; save(); renderLevels(); renderTask(); }
 // ---------------- Labor ----------------
@@ -3357,6 +3423,10 @@ if(!ST.k17v2){ delete ST.k17; delete ST.k17Seeds; ST.k17v2=1; }
   if(ST.k17&&ST.k17.res){ const r=[]; Object.keys(M).forEach(o=>{ if(ST.k17.res[o]) r[M[o]]=ST.k17.res[o]; }); ST.k17.res=r; if(ST.k17.cur) ST.k17.cur={l:M[ST.k17.cur.l]??0,i:ST.k17.cur.i}; }
   if(ST.k17Seeds){ const n={}; Object.keys(M).forEach(o=>{ if(ST.k17Seeds[o]!=null) n[M[o]]=ST.k17Seeds[o]; }); ST.k17Seeds=n; } })();
 initK17();
+(function(){ if(ST.k20h) return; ST.k20h=1; const M={8:10,9:11,10:12,11:13,12:14,13:15,14:17};
+  const mv=o=>{ const n=Array.isArray(o)?[]:{}; Object.keys(o).forEach(k=>{ const t=M[k]!=null?M[k]:+k; n[t]=o[k]; }); return n; };
+  if(ST.k20&&ST.k20.res){ ST.k20.res=mv(ST.k20.res); if(ST.k20.cur&&M[ST.k20.cur.l]!=null) ST.k20.cur={l:M[ST.k20.cur.l],i:ST.k20.cur.i}; }
+  if(ST.k20Seeds) ST.k20Seeds=mv(ST.k20Seeds); })();
 initK20();
 initK16();
 function loadCh(k){
@@ -3764,6 +3834,16 @@ SI.k16={
  'Klausur':{p:'Gemischte Aufgaben. So gehst du vor:',st:['Anteile sortieren und kumulieren','Trapeze für Fläche B, dann Gini','Armutsgrenze = 0,6 · mittleres NÄE','Quote = Arme / Bevölkerung · 100']},
  'Rechnen':{p:'Wie auf der Folie mit Terzilen (Breite 33) und krummen Zahlen.',st:['Kumulieren','B₁, B₂, B₃ mit Breite 33','Gini = (5.000 − B)/5.000 auf drei Stellen']}
 };
+Object.assign(SI.k20,{
+ 'V2 · Herleitung Skalenerträge':{p:'In der Vorlesung wurde hergeleitet, warum bei Cobb-Douglas immer ein Vielfaches herauskommt: Alle Inputs mit x multiplizieren, Potenzgesetze anwenden, x ausklammern. Der Exponent von x entscheidet über die Skalenerträge.',fig:1,
+  st:['F(xL, xK) = A · (xL)<sup>α</sup> · (xK)<sup>β</sup> (A bleibt konstant)','Potenz eines Produkts: (xL)<sup>α</sup> = x<sup>α</sup> · L<sup>α</sup>','Gleiche Basis: x<sup>α</sup> · x<sup>β</sup> = x<sup>α + β</sup>','Ergebnis: F(xL, xK) = x<sup>α + β</sup> · Y','α + β = 1 konstant, > 1 steigend, < 1 fallend'],
+  bsp:'Y = 2 · L<sup>0,3</sup>K<sup>0,7</sup>: F(xL, xK) = x<sup>0,3 + 0,7</sup> · Y = x · Y. Bei Y = A · L<sup>0,6</sup>K<sup>0,9</sup> und x = 4: 4<sup>1,5</sup> = 8, der Output verachtfacht sich.',
+  tip:'Bei Summen wie K<sup>0,3</sup> + L<sup>0,7</sup> klappt das Ausklammern nicht, weil die Potenzen von x verschieden sind.'},
+ 'V2 · Herleitung intensive Form':{p:'Die intensive Form entsteht, indem man in A · F(xL, xK) = x · Y einfach x = 1/L setzt. Bei Cobb-Douglas sieht man dabei, warum α + β = 1 nötig ist. Danach zweimal nach k ableiten.',fig:1,
+  st:['Y durch L teilen','L = L<sup>α</sup> · L<sup>β</sup> (nur weil α + β = 1)','A · (L<sup>α</sup>/L<sup>α</sup>) · (K<sup>β</sup>/L<sup>β</sup>) = A · k<sup>β</sup>','∂y/∂k = A · β · k<sup>β − 1</sup> > 0','∂²y/∂k² = A · β · (β − 1) · k<sup>β − 2</sup> < 0, weil β − 1 < 0'],
+  bsp:'Ohne konstante Skalenerträge: Y = A · L<sup>0,6</sup>K<sup>0,6</sup> ⇒ y = A · L<sup>0,2</sup> · k<sup>0,6</sup>; L bleibt stehen.'},
+ 'V2 · Herleitungen rechnen':{p:'Dieselben Herleitungen mit krummen Exponenten und dem Taschenrechner.',st:['α + β addieren','Faktor x<sup>α + β</sup> berechnen','Grenzertrag A · β · k<sup>β − 1</sup> an zwei Stellen vergleichen']}
+});
 let introSel=null;
 function introKey(L){ const t=lvTeil(L); if(INTRO[chKey+'|'+t]) return chKey+'|'+t; if(INTRO[chKey+'|V1']) return chKey+'|V1'; return INTRO[chKey+'|']?chKey+'|':null; }
 function introFig(f){ const L=CH[f[0]].LV[f[1]]; const fn=(L.T.find(t=>t.fig)||{}).fig||L.fig; return fn(f[2]); }
